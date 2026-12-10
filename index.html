@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="fr-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le fil à linge — mon guide lessive</title>
+<meta name="claude:search" content="Guide lessive interactif en français. On choisit le linge à laver, la page le regroupe en machines avec programme, température, produit et séchage, puis propose un planning horodaté lave-linge et séchoir. Contient aussi des fiches par type de linge, un assistant détachant par tache et tissu, et une liste de courses.">
+<style>
+:root{
+  --fond:#EEF3FC; --papier:#FFFFFF; --encre:#101B3B; --doux:#55618A;
+  --bleu:#2447C9; --bleu-pale:#DCE5FB; --trait:#C9D4EE;
+  --pince:#E0A93B; --non:#C8331F; --non-pale:#FBE6E2; --oui:#17794E; --oui-pale:#DDF3E8;
+  --ombre:0 1px 0 rgba(16,27,59,.06),0 8px 24px -12px rgba(16,27,59,.25);
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--fond:#0C1330; --papier:#172048; --encre:#EEF2FF; --doux:#A5B0D9;
+    --bleu:#8FA8FF; --bleu-pale:#243067; --trait:#2E3A73;
+    --pince:#E9B95A; --non:#FF8A78; --non-pale:#4A1F22; --oui:#6FD6A4; --oui-pale:#143B2E;
+    --ombre:0 8px 24px -12px rgba(0,0,0,.6);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--fond);color:var(--encre);
+  font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:clamp(1.9rem,3.2vw,2.8rem);font-weight:800;letter-spacing:-.03em}
+h2{font-size:1.5rem;font-weight:700}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pince);outline-offset:2px}
+.page{max-width:1280px;margin:0 auto;padding:28px 28px 80px}
+
+/* En-tête */
+.tete{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+.tete p{color:var(--doux);max-width:56ch;margin-top:6px}
+nav{display:flex;gap:4px;flex-wrap:wrap;background:var(--papier);padding:5px;border-radius:999px;box-shadow:var(--ombre)}
+nav button{border:0;background:none;padding:9px 16px;border-radius:999px;font-weight:600;color:var(--doux)}
+nav button[aria-selected="true"]{background:var(--bleu);color:#fff}
+@media (prefers-color-scheme:dark){nav button[aria-selected="true"]{color:#0C1330}}
+section[hidden]{display:none}
+
+/* Panier */
+.panier{display:grid;grid-template-columns:minmax(320px,5fr) 7fr;gap:28px;align-items:start}
+.choix h2,.fil h2{margin-bottom:4px}
+.aide{color:var(--doux);font-size:.95rem;margin-bottom:14px}
+.raccourcis{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.pilule{border:1.5px solid var(--trait);background:none;border-radius:999px;padding:6px 13px;font-size:.9rem;font-weight:600}
+.pilule:hover{border-color:var(--bleu);color:var(--bleu)}
+.pilule[aria-pressed="true"]{background:var(--bleu);border-color:var(--bleu);color:#fff}
+@media (prefers-color-scheme:dark){.pilule[aria-pressed="true"]{color:#0C1330}}
+.famille{font-size:.85rem;font-weight:700;color:var(--doux);margin:14px 0 8px}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.tuile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;
+  background:var(--papier);border:2px solid transparent;border-radius:var(--r);padding:10px 12px;min-height:84px;
+  box-shadow:0 1px 0 rgba(16,27,59,.06);transition:transform .12s,border-color .12s}
+.tuile .ico{font-size:1.6rem;line-height:1}
+.tuile .nom{font-size:.9rem;font-weight:600;line-height:1.2}
+.tuile:hover{border-color:var(--trait)}
+.tuile[aria-pressed="true"]{border-color:var(--bleu);background:var(--bleu-pale);transform:translateY(-2px)}
+.tuile .plus{display:none;font-size:.78rem;font-weight:700;color:var(--encre);background:var(--pince);border-radius:999px;padding:1px 8px;margin-top:auto}
+.tuile.suggere{border:2px dashed var(--pince)}
+.tuile.suggere .plus{display:inline-block}
+@media (prefers-color-scheme:dark){.tuile .plus{color:#0C1330}}
+
+/* Le fil à linge */
+.fil{min-width:0}
+.corde{position:relative;margin-top:22px;padding-top:26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px 18px}
+.corde::before{content:"";position:absolute;left:-28px;right:-28px;top:6px;height:0;border-top:3px solid var(--encre);border-radius:50%;opacity:.75}
+.vide{background:none;border:2px dashed var(--trait);border-radius:var(--r);padding:28px;color:var(--doux);grid-column:1/-1}
+.etiq{position:relative;background:var(--papier);border-radius:4px 4px var(--r) var(--r);padding:26px 18px 16px;box-shadow:var(--ombre);
+  transform-origin:50% -20px;animation:pend .5s ease-out}
+.etiq:nth-child(odd){transform:rotate(-.6deg)} .etiq:nth-child(even){transform:rotate(.5deg)}
+.etiq::before{content:"";position:absolute;left:12px;right:12px;top:10px;border-top:2px dashed var(--trait)}
+.etiq::after{content:"";position:absolute;top:-24px;left:50%;margin-left:-7px;width:14px;height:34px;border-radius:3px;background:var(--pince);
+  box-shadow:inset 0 -12px 0 rgba(0,0,0,.12)}
+@keyframes pend{0%{transform:rotate(5deg);opacity:0}60%{transform:rotate(-2deg);opacity:1}100%{}}
+@media (prefers-reduced-motion:reduce){.etiq{animation:none}.tuile{transition:none}}
+.etiq.hors{background:var(--non-pale)}
+.etiq h3{margin-bottom:2px}
+.contenu{color:var(--doux);font-size:.9rem;margin-bottom:12px}
+.reglages{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.93rem;margin:0}
+.reglages dt{color:var(--doux);white-space:nowrap}
+.reglages dd{margin:0;font-weight:600}
+.reglages dd small{display:block;font-weight:400;color:var(--doux);font-size:.85rem}
+.bulle{position:relative;border-bottom:2px dotted var(--bleu);cursor:help}
+.bulle-txt{display:none;gap:12px;align-items:flex-start;position:absolute;left:0;top:calc(100% + 8px);z-index:10;width:330px;padding:10px 12px;border-radius:10px;
+  background:var(--encre);color:var(--fond);font-size:.85rem;font-weight:400;line-height:1.4;box-shadow:var(--ombre)}
+.bulle-txt b{display:block;color:var(--pince)}
+.bulle-txt b{margin-top:6px}
+.bulle-txt img{flex:none;width:76px;height:96px;object-fit:contain;background:#fff;border-radius:8px;padding:4px}
+.bulle-txt b:first-child{margin-top:0}
+.bulle:hover .bulle-txt,.bulle:focus .bulle-txt{display:flex}
+.etiq:hover,.etiq:focus-within{z-index:5}
+.gestes{margin:12px 0 0;padding:10px 0 0 18px;border-top:1px solid var(--trait);font-size:.9rem}
+.gestes li{margin:2px 0}
+.attention{margin-top:10px;background:var(--non-pale);color:var(--non);border-radius:8px;padding:8px 10px;font-size:.88rem;font-weight:600}
+.bilan{font-weight:700;color:var(--bleu)}
+
+/* Planning */
+.planning{grid-column:1/-1;background:var(--papier);border-radius:var(--r);padding:24px;box-shadow:var(--ombre)}
+.planning .reglage{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin:12px 0 16px}
+.planning label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:.93rem}
+.planning select,.planning input[type=time]{font:inherit;color:inherit;background:var(--fond);border:1.5px solid var(--trait);border-radius:8px;padding:5px 8px}
+.planning input[type=checkbox]{width:18px;height:18px;accent-color:var(--bleu)}
+.resume{font-size:1.1rem;font-weight:700}
+.resume small{display:block;font-size:.9rem;font-weight:400;color:var(--doux);margin-top:2px}
+.compteur{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--trait);font-size:.9rem;color:var(--doux)}
+.compteur .pas{display:inline-flex;align-items:center;gap:8px}
+.compteur output{font-weight:800;color:var(--encre);min-width:6.2em;text-align:center;font-variant-numeric:tabular-nums}
+.compteur button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--bleu);background:none;color:var(--bleu);font:inherit;font-weight:800;font-size:1.1rem;line-height:1;cursor:pointer}
+.compteur button:disabled{border-color:var(--trait);color:var(--trait);cursor:default}
+.horaire{list-style:none;margin:16px 0 0;padding:0;border-left:3px solid var(--bleu-pale)}
+.horaire li{display:grid;grid-template-columns:5.2em 1fr;gap:14px;padding:9px 0 9px 16px;position:relative}
+.horaire li::before{content:"";position:absolute;left:-8px;top:15px;width:13px;height:13px;border-radius:50%;background:var(--bleu);border:3px solid var(--papier)}
+.horaire time{font-weight:800;font-variant-numeric:tabular-nums}
+.horaire time small{display:block;font-weight:400;color:var(--doux);font-size:.8rem}
+.horaire p+p{margin-top:4px}
+.horaire li.fin::before{background:var(--oui)}
+.exclus{margin-top:14px;background:var(--non-pale);color:var(--non);border-radius:8px;padding:10px 12px;font-weight:600}
+
+/* Fiches */
+.outils{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0 18px}
+input[type=search]{font:inherit;color:inherit;background:var(--papier);border:1.5px solid var(--trait);border-radius:999px;padding:9px 16px;min-width:260px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.fiche{background:var(--papier);border-radius:var(--r);padding:18px;box-shadow:var(--ombre)}
+.fiche header{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.fiche header .ico{font-size:2rem}
+.freq{display:inline-block;background:var(--bleu-pale);color:var(--bleu);border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:700}
+.fiche .non{color:var(--non);font-size:.9rem;margin-top:10px}
+.fiche .astuce{font-size:.9rem;margin-top:6px;color:var(--doux)}
+
+/* Taches */
+.taches{display:grid;grid-template-columns:minmax(300px,4fr) 6fr;gap:28px;align-items:start}
+.etape{font-weight:700;margin:16px 0 8px}
+.etape:first-child{margin-top:0}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.ordonnance{background:var(--papier);border-radius:var(--r);padding:24px;box-shadow:var(--ombre);position:sticky;top:16px}
+.ordonnance ol{padding-left:22px;margin:12px 0}
+.ordonnance li{margin:6px 0}
+.premier{background:var(--oui-pale);color:var(--oui);border-radius:8px;padding:10px 12px;font-weight:600;margin-top:12px}
+.jamais{background:var(--non-pale);color:var(--non);border-radius:8px;padding:10px 12px;font-weight:600}
+.regles{margin:18px 0 0;padding:14px 0 0 20px;border-top:1px solid var(--trait);color:var(--doux);font-size:.92rem}
+
+/* Machines, courses */
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.bloc{background:var(--papier);border-radius:var(--r);padding:22px;box-shadow:var(--ombre)}
+.bloc h2{margin-bottom:4px}
+.bloc h3{margin:18px 0 8px}
+.bloc ul{padding-left:20px;margin:8px 0}
+.bloc li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin-top:10px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--trait);vertical-align:top}
+th{color:var(--doux);font-weight:600}
+td:first-child{font-weight:700;white-space:nowrap}
+.sourdine td{color:var(--doux)} .sourdine td:first-child{font-weight:600}
+.course{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--trait)}
+.course input{width:20px;height:20px;margin-top:3px;accent-color:var(--bleu);flex:none}
+.course b{display:block}
+.course img{flex:none;width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px;padding:3px}
+.course a{display:block;width:fit-content;margin-top:3px;font-size:.88rem;font-weight:600;color:var(--bleu)}
+.course span{color:var(--doux);font-size:.9rem}
+.course:has(input:checked) b{text-decoration:line-through;color:var(--doux)}
+.symboles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:10px}
+.symbole{display:flex;gap:12px;align-items:center;font-size:.92rem}
+.symbole svg{flex:none;width:44px;height:44px;stroke:var(--encre);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.symbole svg text{fill:var(--encre);stroke:none;font:700 11px "Avenir Next",sans-serif}
+.or{counter-reset:or;list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px 24px}
+.or li{counter-increment:or;display:flex;gap:10px}
+.or li::before{content:counter(or);flex:none;width:26px;height:26px;border-radius:50%;background:var(--bleu);color:var(--papier);font-weight:700;font-size:.85rem;display:grid;place-items:center}
+.plein{grid-column:1/-1}
+.note{color:var(--doux);font-size:.88rem;margin-top:10px}
+
+@media (max-width:900px){
+  .page{padding:18px 14px 60px}
+  .panier,.taches,.deux{grid-template-columns:1fr}
+  .ordonnance{position:static}
+  .corde::before{left:-14px;right:-14px}
+  nav{border-radius:18px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tete">
+    <div>
+      <h1>Le fil à linge</h1>
+      <p>Dis ce que tu as à laver, le guide te dit quoi mettre ensemble, sur quel programme et avec quel produit.</p>
+    </div>
+    <nav role="tablist" aria-label="Sections du guide">
+      <button role="tab" data-onglet="panier">Mon panier</button>
+      <button role="tab" data-onglet="fiches">Fiches linge</button>
+      <button role="tab" data-onglet="taches">Taches</button>
+      <button role="tab" data-onglet="machines">Mes machines</button>
+      <button role="tab" data-onglet="courses">Courses et règles</button>
+    </nav>
+  </div>
+
+  <section id="panier" class="panier">
+    <div class="choix">
+      <h2>Qu'est-ce qu'il y a dans le panier ?</h2>
+      <p class="aide">Clique sur tout ce que tu veux laver aujourd'hui. Les tuiles en pointillés peuvent encore rejoindre une machine déjà prévue.</p>
+      <div class="raccourcis" id="raccourcis"></div>
+      <div id="tuiles"></div>
+    </div>
+    <div class="fil">
+      <h2>Tes machines</h2>
+      <p class="aide" id="bilan"></p>
+      <div class="corde" id="corde"></div>
+    </div>
+    <div class="planning" id="planning" hidden>
+      <h2>Le planning</h2>
+      <p class="aide">Dans quel ordre lancer tes machines pour finir le plus tôt possible, avec un lave-linge et un séchoir qui tournent en même temps.</p>
+      <div class="reglage">
+        <label>Je commence à <input type="time" id="debut"></label>
+        <label>J'ai devant moi <select id="limite">
+          <option value="0">tout le temps qu'il faut</option><option value="120">2 heures</option><option value="180">3 heures</option>
+          <option value="240">4 heures</option><option value="300">5 heures</option><option value="360">6 heures</option><option value="480">8 heures</option>
+        </select></label>
+        <label><input type="checkbox" id="rapide"> Petites quantités : programmes rapides quand c'est possible</label>
+      </div>
+      <div id="horaire"></div>
+    </div>
+  </section>
+
+  <section id="fiches" hidden>
+    <h2>Une fiche par type de linge</h2>
+    <div class="outils">
+      <input type="search" id="recherche" placeholder="Chercher : jeans, essuie, cachemire…" aria-label="Chercher un type de linge">
+      <div class="puces" id="filtres"></div>
+    </div>
+    <div class="grille" id="grille"></div>
+  </section>
+
+  <section id="taches" class="taches" hidden>
+    <div>
+      <h2>Une tache ?</h2>
+      <p class="aide">Choisis la tache, puis le tissu.</p>
+      <p class="etape">C'est quoi comme tache ?</p>
+      <div class="puces" id="choixTache"></div>
+      <p class="etape">Sur quel tissu ?</p>
+      <div class="puces" id="choixTissu"></div>
+    </div>
+    <div class="ordonnance" id="ordonnance"></div>
+  </section>
+
+  <section id="machines" hidden><div class="deux" id="blocMachines"></div></section>
+  <section id="courses" hidden><div class="deux" id="blocCourses"></div></section>
+</div>
+
+<script>
+/* =====================================================================
+   DONNÉES — pour corriger un conseil ou ajouter un vêtement, c'est ici.
+   ===================================================================== */
+
+const PRODUITS = {
+  poudre:  {nom:"Ariel Poudre Original", court:"Ariel poudre", pour:"Blancs, essuies, draps, linge du chien. Contient les agents blanchissants qui gardent le blanc blanc.", alt:"ou Dash Poudre Blanc", ou:"Tiroir, bac de gauche, sans la pièce « guide à lessive liquide ». Pas directement sur le linge.", dose:"50 g (75 g si le tambour est plein)", prix:"3,25 kg, env. 25 €"},
+  couleur: {nom:"Ariel Liquide Color", court:"Ariel Color liquide", pour:"Couleurs, sport, chemises, microfibres H2O, plaids.", alt:"ou Dash Liquide Couleurs", ou:"Tiroir, bac de gauche, avec la pièce « guide à lessive liquide » en place.", dose:"45 ml", prix:"1,35 L, env. 17 €"},
+  noir:    {nom:"Dreft Liquide Noir & foncé", court:"Dreft Noir & foncé", pour:"T-shirts et chaussettes noirs, jeans, pantalons foncés. Empêche le noir de virer au gris.", alt:"ou Woolite Noir & Foncé", ou:"Tiroir, bac de gauche, avec la pièce « guide à lessive liquide » en place.", dose:"45 ml (30 ml pour une petite machine)", prix:"1,44 L, env. 10,60 €"},
+  laine:   {nom:"Dreft Liquide Laine & soie", court:"Dreft Laine & soie", pour:"Cachemire et laine. Sans enzymes, qui grignotent la laine.", alt:"ou Ecover Laine", ou:"Tiroir, bac de gauche, avec la pièce « guide à lessive liquide » en place.", dose:"45 ml pour 3 à 4 pulls, 25 ml pour un ou deux", prix:"0,945 L, env. 10,20 €"}
+};
+
+/* Une « machine type » = un groupe de linge qui se lave ensemble. */
+const GROUPES = {
+  blancs:{nom:"Les blancs", lave:"Coton", temp:40, ess:"1200 à 1400", charge:"jusqu'à 9 kg (tambour rempli aux ¾)", produit:"poudre",
+    sechage:"Séchoir : Séchage par l'IA+, niveau 3", sechNote:"T-shirts auxquels tu tiens : niveau 2, puis cintre. Ils rétrécissent moins.",
+    gestes:["Vérifie qu'aucun vêtement de couleur ne s'est glissé dedans","Chaussettes déroulées, à l'endroit"]},
+  sombres:{nom:"Les sombres", lave:"Couleurs", temp:30, ess:"1000", charge:"4 kg max sur « Couleurs » (au-delà : Coton 30 °C)", produit:"noir",
+    sechage:"Séchoir : Séchage par l'IA+, niveau 2", sechNote:"Sors-les à peine humides et finis sur cintre : le noir et l'élastique des caleçons durent plus longtemps.",
+    gestes:["Retourne t-shirts et pantalons à l'envers : la couleur s'use à l'intérieur","Ferme les tirettes"]},
+  sport:{nom:"Le sport", lave:"Sport", temp:30, ess:"800", charge:"2 kg max sur « Sport » (au-delà : Synthétiques 30 °C, 4 kg)", produit:"couleur", dose:"25 ml, soit une demi-dose",
+    sechage:"À l'air, sur le séchoir pliant", sechNote:"Ça sèche en quelques heures. Pressé : séchoir sur Synthétiques, niveau 2.",
+    gestes:["Demi-dose de lessive : le synthétique retient le produit, et c'est ça qui sent mauvais","Ne laisse jamais le linge de sport humide en boule dans le sac"],
+    attention:"Jamais d'adoucissant : il bouche les fibres techniques et emprisonne les odeurs."},
+  chemises:{nom:"Les chemises", lave:"Chemises", temp:40, ess:"800", charge:"2 kg max, soit 5 à 6 chemises", produit:"couleur",
+    sechage:"Sur cintre, dès la fin du cycle", sechNote:"Secoue-les, boutonne le col, lisse à la main. Variante : 15 min de séchoir sur Prêt à repasser, puis cintre.",
+    gestes:["Déboutonne tout, y compris les poignets","Frotte col et poignets au Vanish gel 10 min avant","Chemises blanches uniquement : tu peux passer à l'Ariel poudre"]},
+  laine:{nom:"Laine et cachemire", lave:"Laine", temp:20, ess:"400 (800 au grand maximum)", charge:"2 kg max, soit 3 à 4 pulls", produit:"laine",
+    sechage:"À plat sur un essuie, à l'air", sechNote:"Remets le pull en forme à la main. Jamais sur cintre : mouillé, il s'allonge.",
+    gestes:["Retourne à l'envers, glisse chaque pull dans un filet de lavage","Lessive laine liquide uniquement, petite dose","Étiquette « nettoyage à sec uniquement » (cercle) : pressing, pas de machine"],
+    attention:"Jamais au séchoir, jamais au-dessus de 30 °C : la laine feutre et rétrécit pour de bon."},
+  jeans:{nom:"Jeans et velours", lave:"Jeans", temp:30, ess:"800", charge:"3 kg max, soit 3 à 4 pantalons", produit:"noir",
+    sechage:"À l'air, suspendus par la ceinture", sechNote:"Le séchoir use l'élasthanne des jeans stretch et écrase le poil du velours.",
+    gestes:["Retourne à l'envers, ferme tirettes et boutons","Jean neuf foncé : seul les 2 ou 3 premières fois, il déteint"]},
+  essuies:{nom:"Les essuies", lave:"Serviettes", temp:60, ess:"1400", charge:"4 kg max, soit environ 6 essuies de bain (au-delà : Coton 60 °C)", produit:"poudre",
+    sechage:"Séchoir : Serviettes", sechNote:"C'est le séchoir qui les rend moelleux, pas l'adoucissant.",
+    gestes:["Secoue-les avant de les mettre au séchoir"],
+    attention:"Sans adoucissant : il les rend moins absorbants."},
+  draps:{nom:"Les draps", lave:"Coton", temp:60, ess:"1200", charge:"une parure à la fois, c'est plus propre et ça sèche mieux", produit:"poudre",
+    sechage:"Séchoir : Draps", sechNote:"2 kg max sur ce programme. Si ça fait une boule, démêle et relance 20 min en Minuterie.",
+    gestes:["Ferme la housse de couette (boutons ou tirette) pour que rien ne s'y enroule","Étiquette à 40 °C seulement : reste à 40 °C","Pourquoi pas le programme « Draps » ? Il est limité à 40 °C et 2 kg. Il convient pour un lavage d'entretien d'une petite parure, mais 60 °C élimine mieux acariens et bactéries, surtout si le chien monte sur le lit"]},
+  microfibres:{nom:"Les microfibres H2O", lave:"Synthétiques", temp:60, ess:"1000", charge:"4 kg max", produit:"couleur",
+    sechage:"À l'air", sechNote:"Elles sèchent très vite. Le séchoir chaud les abîme à la longue.",
+    gestes:["Jamais avec du coton : il y laisse ses peluches, et elles n'essuient plus","Un ou deux essuies seulement : glisse-les dans la machine du sport (30 à 40 °C), pas besoin d'une machine exprès","Fais-leur quand même un 60 °C de temps en temps, quand tu en as plusieurs"],
+    attention:"Jamais d'adoucissant ni de javel : la microfibre perd tout son pouvoir absorbant."},
+  chien:{nom:"Le linge du chien", lave:"Anti-allergènes", temp:60, ess:"1200", charge:"4 kg max", produit:"poudre", dose:"75 g, le linge est très sale",
+    sechage:"Essuie : séchoir sur Serviettes. Carpette et gant : à l'air", sechNote:"Nettoie bien le filtre à peluches du séchoir après : il sera plein de poils.",
+    gestes:["Secoue ou brosse dehors pour enlever un maximum de poils avant","Carpette à dos antidérapant : 40 °C max, avec un bouchon de Dettol dans le bac adoucissant","Après le cycle, passe un chiffon sur le joint du hublot pour ramasser les poils"],
+    attention:"Toujours à part du linge de la maison. Fais cette machine en dernier."},
+  carpettes:{nom:"Les carpettes de douche", lave:"Serviettes", temp:40, ess:"800", charge:"2 carpettes max, pour équilibrer le tambour", produit:"poudre",
+    sechage:"À l'air, à cheval sur le séchoir pliant", sechNote:"Le séchoir fait craquer le dos antidérapant.",
+    gestes:["Secoue-les dehors avant","Sans dos en caoutchouc : elles peuvent rejoindre les essuies à 60 °C"]},
+  plaids:{nom:"Les plaids", lave:"Synthétiques", temp:30, ess:"800", charge:"un grand plaid ou deux petits", produit:"couleur",
+    sechage:"À l'air, ou séchoir sur Synthétiques niveau 2", sechNote:"Regarde l'étiquette : un plaid en laine suit le programme Laine et sèche à plat.",
+    gestes:["Secoue dehors, surtout si le chien dort dessus","Polaire : pas d'adoucissant, ça la fait boulocher"]},
+  costume:{nom:"Pas en machine", hors:true,
+    sechage:"Pressing (nettoyage à sec)", sechNote:"Toutes les 5 ou 6 fois que tu les portes, ou quand ils sont tachés.",
+    gestes:["Entre deux : suspends-les par le bas sur un cintre à pinces, une nuit à l'air","Brosse-les avec une brosse à habits","Si l'étiquette montre une cuve (et pas seulement un cercle) : programme Laine à froid, séchage à plat"]}
+};
+const ORDRE = ["blancs","sombres","chemises","sport","jeans","laine","essuies","draps","microfibres","plaids","carpettes","chien","costume"];
+
+const FAMILLES = {hauts:"Hauts", bas:"Bas", dessous:"Sous-vêtements", delicat:"Laine", maison:"Maison", chien:"Chien"};
+
+const ARTICLES = [
+  {id:"tsblanc", ico:"👕", nom:"T-shirts blancs", fam:"hauts", g:"blancs", freq:"Après chaque port",
+   non:"Javel : elle jaunit le coton à la longue. Lavage avec des couleurs : ils grisent.", astuce:"Aisselles qui jaunissent : Vanish gel 10 min avant, une fois sur trois."},
+  {id:"tsnoir", ico:"🖤", nom:"T-shirts noirs", fam:"hauts", g:"sombres", freq:"Après chaque port",
+   non:"Lessive en poudre pour le blanc : ses agents blanchissants ternissent le noir.", astuce:"Toujours à l'envers, à 30 °C : c'est ce qui garde le noir noir."},
+  {id:"tssport", ico:"🏃", nom:"T-shirts de sport", fam:"hauts", g:"sport", freq:"Après chaque séance",
+   non:"Adoucissant, séchoir chaud, lavage avec des essuies en coton (peluches).", astuce:"Odeur qui reste : un bouchon de Dettol Additif dans le bac adoucissant."},
+  {id:"chemises", ico:"👔", nom:"Chemises de travail", fam:"hauts", g:"chemises", freq:"Après 1 port, 2 au maximum",
+   non:"Essorage à fond : les plis se marquent et le repassage devient pénible.", astuce:"Repasse-les encore un peu humides, c'est deux fois plus rapide."},
+  {id:"cachemire", ico:"🧶", nom:"Pulls en cachemire", fam:"delicat", g:"laine", freq:"Tous les 4 à 6 ports",
+   non:"Séchoir, cintre quand il est mouillé, lessive classique, eau chaude.", astuce:"Entre deux lavages, aère-le une nuit. Range-le plié, jamais sur cintre."},
+  {id:"polos", ico:"🐑", nom:"Polos en laine", fam:"delicat", g:"laine", freq:"Tous les 3 à 4 ports",
+   non:"Séchoir, essorage fort, torsion à la main.", astuce:"La laine ne retient pas les odeurs : une nuit à l'air remplace souvent un lavage."},
+  {id:"calclair", ico:"🩲", nom:"Caleçons clairs", fam:"dessous", g:"blancs", freq:"Après chaque port",
+   non:"Séchoir très chaud : l'élastique de la ceinture se détend.", astuce:"Niveau 2 au séchoir suffit, ils finissent de sécher en dix minutes."},
+  {id:"calfonce", ico:"🩳", nom:"Caleçons foncés", fam:"dessous", g:"sombres", tempMin:40, freq:"Après chaque port",
+   non:"Séchoir très chaud : l'élastique de la ceinture se détend.", astuce:"Avec eux, la machine des sombres passe à 40 °C pour l'hygiène."},
+  {id:"chblanc", ico:"🧦", nom:"Chaussettes blanches", fam:"dessous", g:"blancs", freq:"Après chaque port",
+   non:"Les laver roulées en boule : l'intérieur ne se lave pas.", astuce:"Semelles grises : trempage une nuit au Vanish poudre, puis machine."},
+  {id:"chnoir", ico:"🧦", nom:"Chaussettes noires", fam:"dessous", g:"sombres", tempMin:40, freq:"Après chaque port",
+   non:"Les laver roulées en boule.", astuce:"Un filet de lavage rien que pour les chaussettes : fini les orphelines."},
+  {id:"jeans", ico:"👖", nom:"Jeans", fam:"bas", g:"jeans", freq:"Tous les 5 à 10 ports",
+   non:"Les laver après chaque port : ils se délavent et se détendent.", astuce:"Juste froissé ou une odeur de resto : une nuit à l'air suffit."},
+  {id:"velours", ico:"🟤", nom:"Pantalons en velours", fam:"bas", g:"jeans", freq:"Tous les 4 à 5 ports",
+   non:"Fer à repasser sur l'endroit : le poil s'écrase et brille.", astuce:"Encore humide, brosse le velours à la main dans le sens du poil."},
+  {id:"chinos", ico:"👖", nom:"Pantalons normaux", fam:"bas", g:"sombres", freq:"Tous les 3 à 4 ports",
+   non:"Mélanger un pantalon beige clair avec les noirs.", astuce:"Les clairs (beige, écru) vont avec les chemises plutôt qu'avec les sombres."},
+  {id:"costume", ico:"🕴️", nom:"Pantalons de costume", fam:"bas", g:"costume", freq:"Pressing tous les 5 à 6 ports",
+   non:"Machine et séchoir : la laine de costume se déforme et la doublure rétrécit.", astuce:"Alterne deux pantalons : un jour de repos sur cintre les défroisse tout seuls."},
+  {id:"bain", ico:"🛁", nom:"Essuies de bain", fam:"maison", g:"essuies", freq:"Tous les 3 à 4 usages",
+   non:"Adoucissant. Les laisser humides en tas.", astuce:"Étends-les bien à plat entre deux douches, ils tiennent une semaine."},
+  {id:"mains", ico:"🤲", nom:"Essuies pour les mains", fam:"maison", g:"essuies", freq:"Tous les 2 à 3 jours",
+   non:"Les laver avec les microfibres H2O.", astuce:"S'ils sont en microfibre et pas en coton éponge, lave-les avec les H2O."},
+  {id:"essport", ico:"💪", nom:"Essuies de sport", fam:"maison", g:"sport", freq:"Après chaque séance",
+   non:"Adoucissant.", astuce:"En coton éponge plutôt qu'en microfibre ? Mets-les avec les essuies de bain à 60 °C."},
+  {id:"vaisselle", ico:"🍽️", nom:"Essuies de vaisselle H2O", fam:"maison", g:"microfibres", freq:"Tous les 2 à 3 jours",
+   non:"Adoucissant, javel, lavage avec du coton.", astuce:"Ils n'essuient plus ? Un lavage à 60 °C sans rien d'autre les remet à neuf."},
+  {id:"draps", ico:"🛏️", nom:"Draps de lit", fam:"maison", g:"draps", freq:"Toutes les 1 à 2 semaines",
+   non:"Bourrer le tambour : ils ressortent sales et en boule.", astuce:"Remets-les sur le lit dès la sortie du séchoir, pas besoin de repasser."},
+  {id:"carpdouche", ico:"🚿", nom:"Carpettes de douche", fam:"maison", g:"carpettes", freq:"Toutes les 1 à 2 semaines",
+   non:"Séchoir si le dos est en caoutchouc.", astuce:"Pends-la sur le bord de la baignoire après chaque douche."},
+  {id:"plaids", ico:"🛋️", nom:"Plaids du divan", fam:"maison", g:"plaids", freq:"1 fois par mois, 2 si le chien y dort",
+   non:"Adoucissant sur de la polaire.", astuce:"Dix minutes de séchoir en Air froid entre deux lavages enlèvent poils et poussière."},
+  {id:"chienessuie", ico:"🐕", nom:"Essuie du chien", fam:"chien", g:"chien", freq:"Toutes les semaines",
+   non:"Le laver avec tes essuies de bain.", astuce:"Fais-le sécher déplié après chaque usage, sinon il sent le chien mouillé."},
+  {id:"chiencarp", ico:"🐾", nom:"Carpette du chien", fam:"chien", g:"chien", freq:"Toutes les 2 semaines",
+   non:"La mettre en machine pleine de poils : ils bouchent le filtre.", astuce:"Un coup d'aspirateur avant la machine change tout."},
+  {id:"chiengant", ico:"🧤", nom:"Gant H2O pour les pattes", fam:"chien", g:"chien", freq:"Tous les 2 à 3 jours",
+   non:"Adoucissant.", astuce:"Rince-le à l'eau claire et pends-le après chaque usage."}
+];
+
+const RACCOURCIS = [
+  {nom:"Mes vêtements de la semaine", ids:["tsblanc","tsnoir","calclair","calfonce","chblanc","chnoir","chemises","tssport"]},
+  {nom:"Le linge de maison", ids:["bain","mains","vaisselle","draps","carpdouche"]},
+  {nom:"Les affaires du chien", ids:["chienessuie","chiencarp","chiengant"]}
+];
+
+/* ---------- Taches ---------- */
+const TISSUS = [
+  {id:"blanc", nom:"Coton blanc", type:"robuste", note:"Sur du blanc, tu peux finir par un trempage au Vanish poudre Blanc (2 à 6 h) si une ombre reste."},
+  {id:"couleur", nom:"Coton couleur ou noir", type:"robuste", note:"Teste d'abord le produit sur une couture intérieure. Pas de Vanish poudre Blanc : reste au gel."},
+  {id:"chemise", nom:"Chemise", type:"robuste", note:"Travaille par l'envers du tissu, avec un essuie propre dessous pour absorber."},
+  {id:"sport", nom:"Synthétique de sport", type:"robuste", note:"Eau tiède au maximum (30 à 40 °C) et pas de brosse dure : la fibre technique s'abîme."},
+  {id:"jean", nom:"Jean ou velours", type:"robuste", note:"Traite par l'envers. Sur le velours, tamponne sans brosser pour ne pas écraser le poil."},
+  {id:"laine", nom:"Laine ou cachemire", type:"delicat", note:"Jamais de Vanish, d'eau chaude ni de frottement : tamponne, et utilise seulement la lessive laine."},
+  {id:"costume", nom:"Pantalon de costume", type:"sec", note:"Montre la tache au pressing en disant ce que c'est : ils choisissent le bon solvant."}
+];
+
+const TACHES = [
+  {id:"sueur", nom:"Sueur, auréoles jaunes", premier:"Plus tôt tu laves, moins ça jaunit.",
+   robuste:["Mouille la zone à l'eau tiède","Applique du Vanish gel, fais pénétrer du bout des doigts, laisse 10 à 15 min","Auréole ancienne : trempe 1 h dans moitié eau, moitié vinaigre blanc","Lave en machine à la température habituelle"],
+   delicat:["Tamponne avec de l'eau froide et un peu de vinaigre blanc (1 pour 3)","Laisse 15 min","Lave sur le programme Laine avec la lessive laine"],
+   jamais:"Pas de javel : elle réagit avec la sueur et jaunit encore plus."},
+  {id:"deo", nom:"Traces blanches de déodorant", premier:"À sec, frotte la trace avec un autre coin du même vêtement : souvent ça suffit.",
+   robuste:["Frotte à sec, tissu contre tissu","Si ça a croûté : trempe 30 min dans de l'eau tiède vinaigrée","Lave en machine"],
+   delicat:["Frotte très doucement à sec avec un bas nylon ou un chiffon doux","Tamponne avec de l'eau froide vinaigrée si besoin","Programme Laine"],
+   jamais:"N'enfile pas le t-shirt tant que le déodorant n'est pas sec : c'est là que ça marque."},
+  {id:"gras", nom:"Gras, huile, beurre", premier:"Éponge avec du papier essuie-tout, sans frotter et sans eau.",
+   robuste:["Dépose une goutte de liquide vaisselle ou passe la brosse Dr. Beckmann au fiel de bœuf","Fais pénétrer, laisse agir 15 min","Rince à l'eau tiède","Lave à la température la plus haute permise par l'étiquette"],
+   delicat:["Couvre la tache de maïzena ou de talc, laisse au moins 1 h (une nuit si possible)","Brosse la poudre doucement","Tamponne avec une goutte de lessive laine diluée","Programme Laine"],
+   jamais:"Pas de séchoir tant qu'il reste une ombre : la chaleur cuit le gras dans la fibre."},
+  {id:"tomate", nom:"Sauce tomate", premier:"Retire l'excédent avec une cuillère, sans étaler.",
+   robuste:["Rince à l'eau froide par l'envers du tissu","Applique du Vanish gel ou du liquide vaisselle, laisse 15 min","Lave en machine","S'il reste un voile orange : fais sécher au soleil, il disparaît"],
+   delicat:["Tamponne à l'eau froide par l'envers","Tamponne avec de la lessive laine diluée","Rince en tamponnant, puis programme Laine"],
+   jamais:"Pas d'eau chaude au départ : elle fixe la couleur."},
+  {id:"vin", nom:"Vin rouge", premier:"Tamponne tout de suite avec du papier essuie-tout, puis de l'eau froide ou pétillante.",
+   robuste:["Rince abondamment à l'eau froide par l'envers","Applique du Vanish gel, laisse 15 min","Lave en machine"],
+   delicat:["Tamponne à l'eau froide jusqu'à ce que le papier ne rosisse plus","Tamponne avec de l'eau froide vinaigrée","Programme Laine"],
+   jamais:"Pas de savon de Marseille ni de savon en bloc : sur le vin, le café et le thé, il fixe la tache."},
+  {id:"cafe", nom:"Café, thé", premier:"Rince tout de suite à l'eau froide, par l'envers.",
+   robuste:["Rince à l'eau froide par l'envers","Tamponne au vinaigre blanc dilué ou applique du Vanish gel, laisse 10 min","Lave en machine"],
+   delicat:["Tamponne à l'eau froide","Tamponne avec de l'eau froide vinaigrée (1 pour 3)","Programme Laine"],
+   jamais:"Pas de savon en bloc : il fixe ce genre de tache."},
+  {id:"sang", nom:"Sang", premier:"Eau froide, tout de suite. Uniquement froide.",
+   robuste:["Rince à l'eau bien froide par l'envers jusqu'à ce que l'eau soit claire","Applique le Diable détacheur Sang de Dr. Beckmann ou la brosse au fiel de bœuf, laisse 15 min","Tache sèche : trempe 1 h dans de l'eau froide salée avant","Lave à 30 ou 40 °C"],
+   delicat:["Tamponne à l'eau froide salée","Tamponne avec de la lessive laine diluée","Programme Laine, à froid"],
+   jamais:"Jamais d'eau chaude : elle cuit le sang et la tache devient définitive."},
+  {id:"herbe", nom:"Herbe", premier:"Ne mouille pas : traite directement à sec.",
+   robuste:["Applique du Vanish gel ou la brosse au fiel de bœuf, laisse 15 min","Tache tenace : tamponne avec de l'alcool ménager sur un chiffon","Lave à 40 °C avec la lessive en poudre si la couleur le permet"],
+   delicat:["Tamponne avec un peu de vinaigre blanc dilué","Tamponne avec de la lessive laine diluée","Programme Laine"],
+   jamais:"Ne frotte pas à l'eau seule : ça étale le vert."},
+  {id:"boue", nom:"Boue, terre", premier:"Laisse sécher complètement. Oui, vraiment.",
+   robuste:["Une fois sèche, brosse ou secoue pour faire tomber la terre","Applique du Vanish gel sur ce qui reste, laisse 10 min","Lave en machine"],
+   delicat:["Laisse sécher, puis brosse très doucement","Tamponne à l'eau froide avec de la lessive laine diluée","Programme Laine"],
+   jamais:"Ne frotte pas la boue fraîche : tu l'enfonces dans la fibre."},
+  {id:"encre", nom:"Encre de stylo", premier:"Glisse du papier essuie-tout sous la tache avant de faire quoi que ce soit.",
+   robuste:["Tamponne avec de l'alcool (gel hydroalcoolique ou alcool ménager) sur un chiffon blanc","Change de coin de chiffon dès qu'il se colore, recommence","Rince à l'eau froide","Lave en machine"],
+   delicat:["Tamponne très légèrement à l'alcool sur un coton-tige, de l'extérieur vers le centre","Rince en tamponnant à l'eau froide","Si ça ne part pas : pressing"],
+   jamais:"Ne frotte pas : l'encre s'étale en auréole."},
+  {id:"chocolat", nom:"Chocolat", premier:"Gratte le surplus avec le dos d'un couteau.",
+   robuste:["Rince à l'eau froide par l'envers","Applique du liquide vaisselle ou la brosse au fiel de bœuf, laisse 15 min","Lave à 40 °C"],
+   delicat:["Gratte délicatement une fois sec","Tamponne avec de la lessive laine diluée dans de l'eau froide","Programme Laine"],
+   jamais:"Pas d'eau chaude d'emblée : le chocolat contient du gras et des protéines qui se fixent."},
+  {id:"maquillage", nom:"Maquillage, fond de teint", premier:"Ne mouille pas : c'est une tache grasse.",
+   robuste:["Tamponne avec de l'eau micellaire ou une goutte de liquide vaisselle","Laisse 10 min, rince à l'eau tiède","Lave en machine"],
+   delicat:["Tamponne à l'eau micellaire sur un coton","Tamponne avec de la lessive laine diluée","Programme Laine"],
+   jamais:"Pas de séchoir avant d'avoir vérifié que tout est parti."},
+  {id:"chien", nom:"Accident du chien", premier:"Retire le solide avec du papier, rince à l'eau froide.",
+   robuste:["Rince à l'eau froide par l'envers","Trempe 15 min dans de l'eau froide vinaigrée : ça neutralise l'odeur","Lave à 60 °C si l'étiquette le permet, sinon ajoute un bouchon de Dettol Additif"],
+   delicat:["Tamponne à l'eau froide","Tamponne avec de l'eau vinaigrée, laisse 15 min","Programme Laine, puis séchage à plat à l'air libre"],
+   jamais:"Pas d'eau chaude au départ, ni de produit à l'ammoniaque : l'odeur attire le chien au même endroit."}
+];
+
+const REGLES_TACHES = [
+  "Plus c'est frais, plus c'est facile : traite dans l'heure si tu peux.",
+  "Tamponne, ne frotte pas. Toujours de l'extérieur de la tache vers le centre.",
+  "Dans le doute, eau froide, par l'envers du tissu.",
+  "Séchoir et fer à repasser fixent les taches : vérifie avant de sécher.",
+  "Encore là après lavage ? Recommence le traitement plutôt que de sécher."
+];
+
+/* =====================================================================
+   LOGIQUE
+   ===================================================================== */
+
+/* Groupes « invités » : s'ils croisent leur hôte dans le panier, ils partagent sa machine. */
+const INVITES = {microfibres:{hote:"sport", temp:40,
+  geste:"Essuies H2O : 40 °C ici pour l'hygiène. Si tu en as beaucoup, lave-les plutôt à part à 60 °C sur Synthétiques"}};
+
+function composerMachines(ids){
+  const parGroupe = {}, invites = {};
+  ARTICLES.filter(a => ids.includes(a.id)).forEach(a => (parGroupe[a.g] = parGroupe[a.g] || []).push(a));
+  Object.entries(INVITES).forEach(([g, r]) => {
+    if(parGroupe[g] && parGroupe[r.hote]){ parGroupe[r.hote].push(...parGroupe[g]); delete parGroupe[g]; invites[r.hote] = r; }
+  });
+  return ORDRE.filter(g => parGroupe[g]).map(g => {
+    const def = GROUPES[g], articles = parGroupe[g], inv = invites[g];
+    const temp = def.hors ? null : Math.max(def.temp, inv ? inv.temp : 0, ...articles.map(a => a.tempMin || 0));
+    return {cle:g, def, articles, temp, gestes: inv ? [...def.gestes, inv.geste] : def.gestes};
+  });
+}
+
+/* Ce qu'on pourrait encore ajouter dans une machine déjà prévue : {idArticle: cléDuGroupe}. */
+function suggerer(ids){
+  const presents = new Set(ARTICLES.filter(a => ids.includes(a.id) && !GROUPES[a.g].hors).map(a => a.g));
+  const res = {};
+  ARTICLES.forEach(a => {
+    if(ids.includes(a.id) || GROUPES[a.g].hors) return;
+    const hote = INVITES[a.g] && INVITES[a.g].hote;
+    if(presents.has(a.g)) res[a.id] = a.g;
+    else if(hote && presents.has(hote)) res[a.id] = hote;
+    else if([...presents].some(g => INVITES[g] && INVITES[g].hote === a.g)) res[a.id] = a.g;
+  });
+  return res;
+}
+
+/* Durées en minutes. Seules celles des programmes « Super rapide » viennent de Samsung (39 min au lave-linge,
+   81 min au séchoir) ; les autres sont des estimations : l'écran de la machine affiche la durée réelle. */
+const DUREES = {
+  blancs:{lave:150, sech:150, sechProg:"Séchage par l'IA+, niveau 3", rapide:true},
+  sombres:{lave:80, sech:120, sechProg:"Séchage par l'IA+, niveau 2", rapide:true},
+  chemises:{lave:60, rapide:true},
+  sport:{lave:60, rapide:true},
+  jeans:{lave:85},
+  laine:{lave:45},
+  essuies:{lave:140, sech:170, sechProg:"Serviettes"},
+  draps:{lave:180, sech:120, sechProg:"Draps"},
+  microfibres:{lave:130, rapide:true},
+  plaids:{lave:100},
+  carpettes:{lave:110},
+  chien:{lave:150, sech:150, sechProg:"Serviettes", sechSi:"chienessuie", dernier:true}
+};
+const MAX_MACHINES = 4;   /* machines d'un même groupe dans un planning */
+const RAPIDE = {lave:39, sech:81, prog:"Super rapide", tempMax:40};
+
+function enHeures(min){
+  const h = Math.floor(min / 60), m = min % 60;
+  return h ? h + " h" + (m ? " " + String(m).padStart(2, "0") : "") : m + " min";
+}
+
+/* Transforme les machines du panier en tâches : durée de lavage, durée de séchoir (0 = séchage à l'air). */
+function preparerTaches(machines, rapide, nombres = {}){
+  return machines.filter(m => !m.def.hors).flatMap(m => {
+    const d = DUREES[m.cle], vite = rapide && d.rapide;
+    const auSechoir = d.sech && (!d.sechSi || m.articles.some(a => a.id === d.sechSi));
+    const n = Math.min(Math.max(nombres[m.cle] || 1, 1), MAX_MACHINES);
+    return Array.from({length:n}, (_, i) => ({cle:m.cle, nom:m.def.nom + (n > 1 ? ` ${i + 1}/${n}` : ""), dernier:!!d.dernier,
+      lave: vite ? RAPIDE.lave : d.lave,
+      progLave: vite ? RAPIDE.prog : m.def.lave,
+      temp: vite ? Math.min(m.temp, RAPIDE.tempMax) : m.temp,
+      sech: auSechoir ? (vite ? RAPIDE.sech : d.sech) : 0,
+      progSech: auSechoir ? (vite ? RAPIDE.prog : d.sechProg) : null,
+      air: m.def.sechage}));
+  });
+}
+
+/* Ordre qui finit le plus tôt avec un lave-linge puis un séchoir (règle de Johnson).
+   Le linge du chien passe toujours en dernier au lave-linge. */
+function ordonner(taches){
+  const libres = taches.filter(t => !t.dernier), fin = taches.filter(t => t.dernier);
+  const a = libres.filter(t => t.sech && t.lave < t.sech).sort((x, y) => x.lave - y.lave);
+  const b = libres.filter(t => !(t.sech && t.lave < t.sech)).sort((x, y) => y.sech - x.sech);
+  return [...a, ...b, ...fin];
+}
+
+function derouler(taches){
+  let lavLibre = 0, sechLibre = 0; const ev = [];
+  taches.forEach(t => {
+    const debut = lavLibre, finLav = debut + t.lave; lavLibre = finLav;
+    ev.push({t:debut, o:3, txt:`Lance « ${t.nom} » au lave-linge : ${t.progLave}, ${t.temp} °C. Environ ${enHeures(t.lave)}.`});
+    if(t.sech){
+      const debSech = Math.max(finLav, sechLibre);
+      if(debSech > finLav) ev.push({t:finLav, o:1, txt:`« ${t.nom} » a fini de laver, mais le séchoir tourne encore : mets ce linge de côté dans une manne.`});
+      ev.push({t:debSech, o:2, txt:`Passe « ${t.nom} » au séchoir : ${t.progSech}. Environ ${enHeures(t.sech)}.`});
+      sechLibre = debSech + t.sech;
+      ev.push({t:sechLibre, o:0, txt:`Sors « ${t.nom} » du séchoir et vide le filtre à peluches.`});
+    } else ev.push({t:finLav, o:1, txt:`Sors « ${t.nom} » du lave-linge. ${t.air}.`});
+  });
+  ev.sort((x, y) => x.t - y.t || x.o - y.o);
+  const etapes = [];
+  ev.forEach(e => { const d = etapes[etapes.length - 1]; d && d.t === e.t ? d.txt.push(e.txt) : etapes.push({t:e.t, txt:[e.txt]}); });
+  return {etapes, fin:Math.max(lavLibre, sechLibre)};
+}
+
+/* limite = minutes disponibles (0 = pas de limite). Garde le plus de machines possible dans le temps donné. */
+function planifier(machines, {limite = 0, rapide = false, nombres = {}} = {}){
+  const toutes = preparerTaches(machines, rapide, nombres);
+  let garde = toutes, plan = derouler(ordonner(toutes));
+  if(limite && plan.fin > limite){
+    garde = []; plan = derouler([]);
+    /* Les machines d'un même groupe sont identiques : on essaie 0, 1, 2… de chaque groupe. */
+    const lots = [...new Set(toutes.map(t => t.cle))].map(c => toutes.filter(t => t.cle === c));
+    const combinaisons = lots.reduce((p, l) => p * (l.length + 1), 1);
+    const juger = choix => {
+      if(choix.length < garde.length) return;
+      const essai = derouler(ordonner(choix));
+      if(essai.fin <= limite && (choix.length > garde.length || essai.fin < plan.fin)){ garde = choix; plan = essai; }
+    };
+    if(combinaisons <= 60000){
+      (function essayer(i, choix){
+        if(i === lots.length) return juger(choix);
+        for(let k = lots[i].length; k >= 0; k--) essayer(i + 1, choix.concat(lots[i].slice(0, k)));
+      })(0, []);
+    } else {
+      /* Trop de combinaisons : on ajoute les machines les plus courtes tant que ça tient. */
+      let choix = [];
+      [...toutes].sort((x, y) => (x.lave + x.sech) - (y.lave + y.sech)).forEach(t => {
+        if(derouler(ordonner(choix.concat(t))).fin <= limite) choix = choix.concat(t);
+      });
+      juger(choix);
+    }
+  }
+  return {...plan, taches:ordonner(garde), exclus:toutes.filter(t => !garde.includes(t)), total:toutes.length};
+}
+
+function trouverTraitement(tacheId, tissuId){
+  const tache = TACHES.find(t => t.id === tacheId), tissu = TISSUS.find(t => t.id === tissuId);
+  if(!tache || !tissu) return null;
+  if(tissu.type === "sec"){
+    return {tache, tissu, premier:tache.premier,
+      etapes:["Éponge avec du papier essuie-tout propre, sans frotter","N'ajoute ni eau chaude ni produit : sur un tissu de costume, ça laisse une auréole","Porte-le au pressing dans les jours qui suivent, en disant ce que c'est"],
+      jamais:"Pas de machine, pas de détachant maison."};
+  }
+  return {tache, tissu, premier:tache.premier, etapes:tache[tissu.type], jamais:tache.jamais};
+}
+
+if(typeof document !== "undefined"){
+
+const $ = id => document.getElementById(id);
+const memoire = {
+  lire(cle, defaut){ try{ return JSON.parse(localStorage.getItem(cle)) ?? defaut }catch(e){ return defaut } },
+  ecrire(cle, v){ try{ localStorage.setItem(cle, JSON.stringify(v)) }catch(e){} }
+};
+
+/* ---------- Onglets ---------- */
+const onglets = [...document.querySelectorAll("nav button")];
+function montrer(nom){
+  if(!$(nom)) nom = "panier";
+  onglets.forEach(b => b.setAttribute("aria-selected", b.dataset.onglet === nom));
+  document.querySelectorAll("section").forEach(s => s.hidden = s.id !== nom);
+  history.replaceState(null, "", "#" + nom);
+}
+onglets.forEach(b => b.onclick = () => montrer(b.dataset.onglet));
+
+/* Nom du produit avec, au survol ou au focus, où le mettre et combien. */
+function bulle(d){
+  const p = PRODUITS[d.produit];
+  return `<span class="bulle" tabindex="0">${p.court}<span class="bulle-txt" role="tooltip"><img src="${LIENS[d.produit][1]}" alt="" loading="lazy" onerror="this.remove()"><span><b>${p.nom}</b>${p.prix}<b>Où</b>${p.ou}<b>Combien</b>${d.dose || p.dose}</span></span></span>`;
+}
+
+/* ---------- Panier ---------- */
+let panier = memoire.lire("lessive.panier", []);
+let nombres = memoire.lire("lessive.nombres", {});   /* {cléGroupe: nombre de machines} */
+
+function dessinerTuiles(){
+  $("tuiles").innerHTML = Object.entries(FAMILLES).map(([cle, nom]) => `
+    <p class="famille">${nom}</p>
+    <div class="tuiles">${ARTICLES.filter(a => a.fam === cle).map(a => `
+      <button class="tuile" data-id="${a.id}" aria-pressed="${panier.includes(a.id)}">
+        <span class="ico" aria-hidden="true">${a.ico}</span><span class="nom">${a.nom}</span><span class="plus"></span>
+      </button>`).join("")}</div>`).join("");
+  $("raccourcis").innerHTML = RACCOURCIS.map((r, i) => `<button class="pilule" data-rac="${i}">${r.nom}</button>`).join("")
+    + `<button class="pilule" data-rac="vider">Vider le panier</button>`;
+}
+$("tuiles").onclick = e => {
+  const b = e.target.closest(".tuile"); if(!b) return;
+  const id = b.dataset.id;
+  panier = panier.includes(id) ? panier.filter(x => x !== id) : [...panier, id];
+  majPanier();
+};
+$("raccourcis").onclick = e => {
+  const b = e.target.closest("[data-rac]"); if(!b) return;
+  panier = b.dataset.rac === "vider" ? [] : [...new Set([...panier, ...RACCOURCIS[b.dataset.rac].ids])];
+  majPanier();
+};
+
+function majPanier(){
+  memoire.ecrire("lessive.panier", panier);
+  const idees = suggerer(panier);
+  document.querySelectorAll(".tuile").forEach(b => {
+    b.setAttribute("aria-pressed", panier.includes(b.dataset.id));
+    const g = idees[b.dataset.id], nom = g && GROUPES[g].nom;
+    b.classList.toggle("suggere", !!g);
+    b.querySelector(".plus").textContent = g ? "+ avec " + nom.charAt(0).toLowerCase() + nom.slice(1) : "";
+  });
+  const machines = composerMachines(panier);
+  Object.keys(nombres).forEach(c => { if(!machines.some(m => m.cle === c)) delete nombres[c]; });
+  memoire.ecrire("lessive.nombres", nombres);
+  const vraies = machines.filter(m => !m.def.hors).reduce((n, m) => n + (nombres[m.cle] || 1), 0);
+  $("bilan").innerHTML = !machines.length ? "Elles s'accrochent ici au fur et à mesure."
+    : `<span class="bilan">${vraies} machine${vraies > 1 ? "s" : ""} à lancer</span>${machines.length > vraies ? ", et une chose qui ne va pas en machine" : ""}.`;
+  $("corde").innerHTML = machines.length ? machines.map(etiquette).join("")
+    : `<div class="vide">Le fil est vide. Choisis du linge à gauche, ou essaie « Mes vêtements de la semaine ».</div>`;
+  dessinerPlanning(machines);
+}
+
+$("corde").onclick = e => {
+  const b = e.target.closest("[data-nb]"); if(!b) return;
+  const c = b.dataset.nb, n = Math.min(Math.max((nombres[c] || 1) + +b.dataset.pas, 1), MAX_MACHINES);
+  n > 1 ? nombres[c] = n : delete nombres[c];
+  majPanier();
+  const suite = document.querySelector(`[data-nb="${c}"][data-pas="${b.dataset.pas}"]`);
+  if(suite) (suite.disabled ? suite.parentNode.querySelector("button:not(:disabled)") : suite).focus();
+};
+
+function horloge(min){
+  const [h, m] = ($("debut").value || "09:00").split(":").map(Number), t = h * 60 + m + min;
+  return String(Math.floor(t / 60) % 24).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+}
+function dessinerPlanning(machines){
+  machines = machines || composerMachines(panier);
+  const limite = +$("limite").value, plan = planifier(machines, {limite, rapide:$("rapide").checked, nombres});
+  $("planning").hidden = !plan.total;
+  if(!plan.total) return;
+  const n = plan.taches.length, s = n > 1 ? "s" : "";
+  let resume;
+  if(!n) resume = `Aucune machine ne tient en ${enHeures(limite)}.<small>Donne-toi plus de temps, ou coche les programmes rapides si tu as peu de linge.</small>`;
+  else if(!limite) resume = `Il te faut environ ${enHeures(plan.fin)} pour ${n} machine${s}. Fin vers ${horloge(plan.fin)}.`;
+  else if(plan.exclus.length) resume = `En ${enHeures(limite)}, tu peux faire ${n} machine${s} sur ${plan.total}. Fin vers ${horloge(plan.fin)}.`;
+  else resume = `Tout rentre : ${n} machine${s} en ${enHeures(plan.fin)}, avec ${enHeures(limite - plan.fin)} de marge. Fin vers ${horloge(plan.fin)}.`;
+  $("horaire").innerHTML = `<p class="resume">${resume}</p>
+    ${plan.exclus.length ? `<p class="exclus">Pas le temps aujourd'hui : ${[...new Set(plan.exclus.map(t => t.cle))].map(c => { const k = plan.exclus.filter(t => t.cle === c).length; return GROUPES[c].nom.toLowerCase() + (k > 1 ? ` (${k} machines)` : ""); }).join(", ")}.</p>` : ""}
+    <ol class="horaire">${plan.etapes.map((e, i) => `<li class="${i === plan.etapes.length - 1 ? "fin" : ""}">
+      <time>${horloge(e.t)}<small>${e.t ? "+ " + enHeures(e.t) : "départ"}</small></time><div>${e.txt.map(x => `<p>${x}</p>`).join("")}</div></li>`).join("")}</ol>
+    ${n ? `<p class="note">Les durées sont des estimations : l'écran de chaque machine affiche la durée réelle au lancement, décale la suite en conséquence. Le linge étendu à l'air finit de sécher tout seul, il n'est pas compté.</p>` : ""}`;
+}
+["debut","limite","rapide"].forEach(id => $(id).onchange = () => dessinerPlanning());
+
+function compteur(m){
+  const n = nombres[m.cle] || 1;
+  return `<div class="compteur"><span>Trop de linge pour un seul tambour ?</span>
+    <span class="pas"><button data-nb="${m.cle}" data-pas="-1" aria-label="Une machine de moins" ${n <= 1 ? "disabled" : ""}>−</button>
+    <output aria-live="polite">${n} machine${n > 1 ? "s" : ""}</output>
+    <button data-nb="${m.cle}" data-pas="1" aria-label="Une machine de plus" ${n >= MAX_MACHINES ? "disabled" : ""}>+</button></span></div>`;
+}
+function etiquette(m){
+  const d = m.def, p = PRODUITS[d.produit];
+  const contenu = m.articles.map(a => a.nom.toLowerCase()).join(", ");
+  if(d.hors) return `<article class="etiq hors"><h3>${d.nom}</h3><p class="contenu">${contenu}</p>
+    <dl class="reglages"><dt>À la place</dt><dd>${d.sechage}<small>${d.sechNote}</small></dd></dl>
+    <ul class="gestes">${d.gestes.map(g => `<li>${g}</li>`).join("")}</ul></article>`;
+  return `<article class="etiq"><h3>${d.nom}</h3><p class="contenu">${contenu}</p>
+    <dl class="reglages">
+      <dt>Lave-linge</dt><dd>${d.lave}, ${m.temp} °C<small>Essorage ${d.ess}. Charge : ${d.charge}.</small></dd>
+      <dt>Produit</dt><dd>${bulle(d)}<small>Adoucissant : non.</small></dd>
+      <dt>Séchage</dt><dd>${d.sechage}<small>${d.sechNote}</small></dd>
+    </dl>
+    <ul class="gestes">${m.gestes.map(g => `<li>${g}</li>`).join("")}</ul>
+    ${compteur(m)}
+    ${DUREES[m.cle].rapide ? `<p class="note">Peu de pièces et pressé ? Programme Super rapide, ${Math.min(m.temp, RAPIDE.tempMax)} °C : environ ${RAPIDE.lave} min, 5 kg max.</p>` : ""}
+    ${d.attention ? `<p class="attention">${d.attention}</p>` : ""}</article>`;
+}
+
+/* ---------- Fiches ---------- */
+let filtre = "tout";
+function dessinerFiches(){
+  $("filtres").innerHTML = [["tout","Tout"], ...Object.entries(FAMILLES)].map(([c, n]) =>
+    `<button class="pilule" data-f="${c}" aria-pressed="${filtre === c}">${n}</button>`).join("");
+  const q = $("recherche").value.trim().toLowerCase();
+  const liste = ARTICLES.filter(a => (filtre === "tout" || a.fam === filtre) && a.nom.toLowerCase().includes(q));
+  $("grille").innerHTML = liste.length ? liste.map(a => {
+    const d = GROUPES[a.g], temp = d.hors ? null : Math.max(d.temp, a.tempMin || 0);
+    return `<article class="fiche"><header><span class="ico" aria-hidden="true">${a.ico}</span>
+      <div><h3>${a.nom}</h3><span class="freq">${a.freq}</span></div></header>
+      <dl class="reglages">
+        ${d.hors ? "" : `<dt>Lave-linge</dt><dd>${d.lave}, ${temp} °C<small>Essorage ${d.ess}</small></dd>
+        <dt>Produit</dt><dd>${bulle(d)}</dd>`}
+        <dt>${d.hors ? "Entretien" : "Séchage"}</dt><dd>${d.sechage}</dd>
+        <dt>Se lave avec</dt><dd>${d.hors ? "rien : pas de machine" : d.nom.toLowerCase()}</dd>
+      </dl>
+      <p class="non">À éviter : ${a.non}</p><p class="astuce">${a.astuce}</p></article>`;
+  }).join("") : `<div class="vide">Rien ne correspond à « ${q.replace(/</g,"&lt;")} ». Essaie un mot plus court, comme « essuie » ou « pantalon ».</div>`;
+}
+$("recherche").oninput = dessinerFiches;
+$("filtres").onclick = e => { const b = e.target.closest("[data-f]"); if(b){ filtre = b.dataset.f; dessinerFiches(); } };
+
+/* ---------- Taches ---------- */
+let tacheChoisie = null, tissuChoisi = null;
+function dessinerTaches(){
+  $("choixTache").innerHTML = TACHES.map(t => `<button class="pilule" data-t="${t.id}" aria-pressed="${tacheChoisie === t.id}">${t.nom}</button>`).join("");
+  $("choixTissu").innerHTML = TISSUS.map(t => `<button class="pilule" data-x="${t.id}" aria-pressed="${tissuChoisi === t.id}">${t.nom}</button>`).join("");
+  const r = trouverTraitement(tacheChoisie, tissuChoisi);
+  const regles = `<ul class="regles">${REGLES_TACHES.map(x => `<li>${x}</li>`).join("")}</ul>`;
+  $("ordonnance").innerHTML = r ? `<h2>${r.tache.nom} sur ${r.tissu.nom.toLowerCase()}</h2>
+      <p class="premier">Premier geste : ${r.premier}</p>
+      <ol>${r.etapes.map(e => `<li>${e}</li>`).join("")}</ol>
+      <p class="jamais">${r.jamais}</p>
+      <p class="note">${r.tissu.note}</p>${regles}`
+    : `<h2>Les cinq réflexes</h2><p class="aide">${tacheChoisie ? "Choisis maintenant le tissu." : tissuChoisi ? "Choisis maintenant la tache." : "Valables pour toutes les taches, en attendant ton choix."}</p>${regles}`;
+}
+$("choixTache").onclick = e => { const b = e.target.closest("[data-t]"); if(b){ tacheChoisie = b.dataset.t; dessinerTaches(); } };
+$("choixTissu").onclick = e => { const b = e.target.closest("[data-x]"); if(b){ tissuChoisi = b.dataset.x; dessinerTaches(); } };
+
+/* ---------- Mes machines ---------- */
+const ligne = r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`;
+$("blocMachines").innerHTML = `
+  <div class="bloc"><h2>Lave-linge</h2><p class="aide">Samsung WW90DG6U25LKU3, 9 kg, essorage jusqu'à 1400 tr/min. Tu choisis le programme avec la molette, son nom s'affiche à l'écran.</p>
+    <h3>Ceux dont tu as besoin</h3>
+    <table><tr><th>Programme</th><th>Charge max</th><th>Pour quoi</th></tr>${[
+      ["Coton","9 kg","Blancs à 40 °C, draps à 60 °C. Le programme à tout faire."],
+      ["Couleurs","4 kg","Sombres et couleurs, à 30 °C. Essorage adouci."],
+      ["Chemises","2 kg","5 à 6 chemises, à 40 °C."],
+      ["Sport","2 kg","Tenues techniques, à 30 °C."],
+      ["Synthétiques","4 kg","Microfibres H2O à 60 °C, plaids à 30 °C, grosse lessive de sport."],
+      ["Jeans","3 kg","Jeans et velours, à 30 °C."],
+      ["Laine","2 kg","Cachemire et laine, à 20 °C. Lessive laine liquide uniquement."],
+      ["Serviettes","4 kg","Essuies à 60 °C, carpettes à 40 °C."],
+      ["Anti-allergènes","4 kg","Linge du chien à 60 °C, avec vapeur. L'écran peut l'appeler autrement (vapeur hygiénique)."],
+      ["Nettoyage tambour+","vide","L'entretien de la machine. Sans linge et sans produit."]
+    ].map(ligne).join("")}</table>
+    <h3>Ceux que tu peux ignorer</h3>
+    <table class="sourdine">${[
+      ["Eco 40-60","9 kg","Économe mais dure près de 4 h. Bien pour une grosse machine de coton pas pressée."],
+      ["Super rapide","5 kg","39 min, 40 °C max, pour une petite machine de linge peu sale. Pas pour la laine, les essuies, les draps ni le linge du chien."],
+      ["Express 15'","2 kg","Rafraîchir deux ou trois pièces. Lessive liquide, très peu."],
+      ["Draps","2 kg","Limité à 40 °C : prends plutôt Coton 60 °C."],
+      ["Délicat","2 kg","Lingerie fine, pièces « lavage à la main »."],
+      ["Les autres","","Microplastique, Intensif à froid, Bébé coton, Lavage silencieux, Journée nuageuse, Vêtements d'extérieur."]
+    ].map(ligne).join("")}</table>
+    <h3>Les options utiles</h3>
+    <ul><li><b>Anti-tache</b> : fait tremper le linge dans la mousse, 30 min de plus. Pour une machine vraiment sale.</li>
+      <li><b>Temp.</b> et <b>Essorage</b> : l'écran propose une valeur par défaut, règle-la sur celle du guide.</li>
+      <li><b>Arrêt différé</b> : tu choisis l'heure de fin, pour que le linge ne macère pas dans le tambour.</li>
+      <li><b>Prélavage</b> : seulement avec de la poudre, jamais avec une lessive liquide.</li></ul>
+    <h3>Le tiroir à produits</h3>
+    <ul><li>Ta machine n'a pas de dosage automatique : tu doses à chaque lavage.</li>
+      <li><b>À gauche</b> : la lessive, poudre ou liquide. <b>Devant</b> : l'adoucissant ou le Dettol. <b>Au fond</b> : le prélavage.</li>
+      <li>Les quantités de chaque produit sont dans l'onglet « Courses et règles ».</li>
+      <li>Lessive liquide : mets la petite pièce « guide à lessive liquide » dans le bac de gauche. Enlève-la pour la poudre.</li></ul>
+    <h3>Entretien</h3>
+    <ul><li>Après chaque lavage : laisse le hublot et le tiroir entrouverts.</li>
+      <li>Tous les 40 lavages (l'écran te le rappelle) : Nettoyage tambour+.</li>
+      <li>Tous les 2 mois : le filtre de vidange, derrière la trappe en bas à droite. Prévois un essuie, de l'eau coule.</li>
+      <li>De temps en temps : sors le tiroir et rince-le sous le robinet.</li></ul>
+  </div>
+  <div class="bloc"><h2>Séchoir</h2><p class="aide">Samsung DV90DG6845LKU3, pompe à chaleur, 9 kg. Il sèche à basse température : plus doux pour le linge, mais plus long.</p>
+    <h3>Ceux dont tu as besoin</h3>
+    <table><tr><th>Programme</th><th>Charge max</th><th>Pour quoi</th></tr>${[
+      ["Séchage par l'IA+","9 kg","Blancs, sombres, tout le coton du quotidien. Il mesure l'humidité et s'arrête seul."],
+      ["Serviettes","4 kg","Essuies de bain et de mains."],
+      ["Draps","2 kg","Une parure de lit."],
+      ["Synthétiques","4 kg","Plaids, sport quand tu es pressé."],
+      ["Prêt à repasser","9 kg","S'arrête quand le linge est encore un peu humide. Pour les chemises."],
+      ["Minuterie","","20 min de plus quand ce n'est pas tout à fait sec."],
+      ["Air froid","","Dépoussiérer un plaid, aérer un vêtement, sans chaleur."]
+    ].map(ligne).join("")}</table>
+    <h3>Ceux que tu peux ignorer</h3>
+    <table class="sourdine">${[
+      ["Eco Coton","9 kg","Le plus économe, mais près de 5 h à pleine charge."],
+      ["Super rapide","5 kg","81 min pour une charge mixte."],
+      ["Chemises","1 kg","Une seule chemise à la fois."],
+      ["Laine","1 kg","Uniquement si l'étiquette autorise le séchoir. Pour ton cachemire : non."],
+      ["Les autres","","Délicat, Vêtements d'extérieur, Séchage rapide 35', Air chaud, Air Refresh, Anti-allergènes."]
+    ].map(ligne).join("")}</table>
+    <h3>Le niveau de séchage</h3>
+    <ul><li><b>2</b> : légèrement humide. Pour ce qui finit sur cintre (t-shirts noirs, caleçons).</li>
+      <li><b>3</b> : sec, prêt à ranger. Le réglage normal.</li>
+      <li><b>4</b> : pour les pièces épaisses.</li>
+      <li><b>Anti-pli</b> : le tambour tourne de temps en temps après la fin, si tu ne vides pas tout de suite.</li></ul>
+    <p class="note">Tous les niveaux ne sont pas proposés sur tous les programmes.</p>
+    <h3>La grille de séchage</h3>
+    <p>Ton modèle est normalement livré avec une grille qui se pose dans le tambour : le linge reste à plat, sans être brassé. Avec Minuterie, 1,5 kg max. Pour ton cachemire, le séchage à l'air reste plus sûr.</p>
+    <h3>Entretien</h3>
+    <ul><li><b>Après chaque séchage</b> : vide le filtre à peluches (dans l'ouverture de la porte). C'est le geste qui compte le plus.</li>
+      <li>Après chaque séchage aussi : vide le réservoir d'eau, sauf si le tuyau est raccordé à l'évacuation.</li>
+      <li>Une fois par mois : l'échangeur de chaleur, derrière la trappe en bas, avec la brosse fournie ou l'aspirateur.</li></ul>
+    <h3>Ce qui ne va jamais au séchoir</h3>
+    <ul><li>Cachemire, laine, pantalons de costume.</li><li>Carpettes à dos en caoutchouc.</li>
+      <li>Tout vêtement encore taché : la chaleur fixe la tache.</li></ul>
+  </div>`;
+
+/* ---------- Courses et règles ---------- */
+const D = "https://www.delhaize.be/fr/shop/", I = "https://static.delhaize.be/medias/sys_master/products/";
+const LIENS = {
+  poudre:  [D+"Entretien-et-menage/Lessives/Lavage/Poudre/Poudre-a-lessive-Original-3-25KG/p/S2026041400956180000", I+"h24/h9b/13692778807326.jpg"],
+  couleur: [D+"Entretien-et-menage/Lessives/Lavage/Liquide/Lessive-Liquide-Color-1-35L/p/S2025121200912980000", I+"h94/hb3/13608028045342.jpg"],
+  noir:    [D+"Entretien-et-menage/Lessives/Lavage/Noirs-et-delicats/Lessive-Liquide-Noir-and-fonce-1-44L-32DS/p/S2024052700266510000", I+"h3c/h60/13752767709214.jpg"],
+  laine:   [D+"Entretien-et-menage/Lessives/Lavage/Noirs-et-delicats/Lessive-Liquide-Laine-and-soie-0-945L/p/S2025080800887080000", I+"hbf/h4e/13346467807262.jpg"],
+  gel:     [D+"Entretien-et-menage/Lessives/Traitements/Detachants/Power-gel/p/S2025012000819450000", I+"hab/h07/13948325265438.jpg"],
+  fiel:    [D+"Entretien-et-menage/Lessives/Traitements/Detachants/Brosse-detachante-Fiel-de-boeuf/p/S2018113000134370000", I+"hfa/h90/13630342332446.jpg"],
+  oxi:     [D+"Entretien-et-menage/Lessives/Traitements/Detachants/Detachant-Poudre-Blanc/p/S2026021300935940000", I+"h3f/h36/14068725415966.jpg"],
+  dettol:  [D+"Entretien-et-menage/Lessives/Lavage/Autres/Additif-de-lavage-Frais/p/S2025021100823160000", I+"h0c/h98/13220628004894.jpg"],
+  decolor: [D+"Entretien-et-menage/Lessives/Traitements/Protection-couleurs/Decolor-Stop-Max-Protect/p/S2024070900778390000", I+"hc9/h13/12706240987166.jpg"],
+  vinaigre:[D+"Epicerie-salee/Huiles-et-vinaigres/Vinaigres/Vinaigre-Nature/p/S2022071100638590000", I+"h17/hb2/13157302435870.jpg"],
+  sang:    [D+"Entretien-et-menage/Lessives/Traitements/Detachants/Diable-detacheur-Sang-and-Proteines/p/S2022032800615950000", I+"h18/h21/14099488931870.jpg"]
+};
+const COURSES = [
+  ["Les quatre lessives", [
+    ["poudre", PRODUITS.poudre.nom, PRODUITS.poudre.pour + " " + PRODUITS.poudre.prix + ", " + PRODUITS.poudre.alt + "."],
+    ["couleur", PRODUITS.couleur.nom, PRODUITS.couleur.pour + " " + PRODUITS.couleur.prix + ", " + PRODUITS.couleur.alt + "."],
+    ["noir", PRODUITS.noir.nom, PRODUITS.noir.pour + " " + PRODUITS.noir.prix + ", " + PRODUITS.noir.alt + "."],
+    ["laine", PRODUITS.laine.nom, PRODUITS.laine.pour + " " + PRODUITS.laine.prix + ", " + PRODUITS.laine.alt + "."]]],
+  ["Contre les taches", [
+    ["gel", "Vanish Power gel", "Le détachant de tous les jours, à appliquer avant la machine. 20 cl, env. 6 €."],
+    ["fiel", "Dr. Beckmann Brosse détachante Fiel de bœuf", "Gras, cols de chemise, sang, herbe. Env. 4,70 €."],
+    ["oxi", "Vanish Détachant Poudre Blanc", "Trempage du blanc jauni ou grisé. 480 g, env. 9 €."]]],
+  ["En option", [
+    ["dettol", "Dettol Additif de lavage", "Désinfecte sous 60 °C : linge du chien, sport qui garde l'odeur. 2,5 L, env. 12 €."],
+    ["decolor", "Eau Ecarlate Decolor Stop", "Lingettes qui attrapent la couleur qui dégorge. Pour les premières lessives d'un vêtement neuf. Env. 5 €."],
+    ["vinaigre", "Vinaigre Delhaize Nature", "Auréoles, odeurs, café. 1,5 L, env. 0,45 €."],
+    ["sang", "Dr. Beckmann Diable détacheur Sang & Protéines", "Si tu veux un produit dédié. Env. 3,65 €."]]],
+  ["Pas chez Delhaize", [
+    ["filets", "3 filets de lavage", "Indispensables pour le cachemire, pratiques pour les chaussettes. Chez Action, Hema ou Ikea."],
+    ["sechoir", "Un séchoir pliant", "Si tu n'en as pas encore. Pour la laine, les jeans, le sport, les chemises."]]]
+];
+let coches = memoire.lire("lessive.courses", []);
+$("blocCourses").innerHTML = `
+  <div class="bloc"><h2>Liste de courses Delhaize</h2><p class="aide">Vus sur delhaize.be le 10 décembre 2026. Les prix sont ceux du site ce jour-là. Les photos viennent du site Delhaize : il faut être connecté à internet pour les voir.</p>
+    ${COURSES.map(([titre, items]) => `<h3>${titre}</h3>${items.map(([id, nom, desc]) => `
+      <label class="course"><input type="checkbox" data-c="${id}" ${coches.includes(id) ? "checked" : ""}>
+        ${LIENS[id] ? `<img src="${LIENS[id][1]}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+        <span><b>${nom}</b><span>${desc}</span>${LIENS[id] ? `<a href="${LIENS[id][0]}" target="_blank" rel="noopener">Voir sur delhaize.be</a>` : ""}</span></label>`).join("")}`).join("")}
+    <h3>Et l'adoucissant ?</h3>
+    <p>Tu n'en as pas besoin : ton séchoir assouplit déjà le linge. Il sert surtout quand on sèche tout à l'air, et que le coton ressort rêche.</p>
+    <ul><li><b>Où il est acceptable</b>, si tu aimes le parfum ou le toucher : t-shirts en coton, draps, jeans et pantalons séchés à l'air. Bac de devant, sans dépasser MAX.</li>
+      <li><b>Où il fait des dégâts</b> : essuies (moins absorbants), microfibres H2O, sport, laine et cachemire, linge du chien.</li></ul>
+  </div>
+  <div class="bloc"><h2>Où mettre chaque produit, et combien</h2>
+    <p class="aide">Les quantités sont des repères pour une machine normale (tambour à moitié ou aux trois quarts, linge normalement sale). Le tableau au dos de l'emballage fait foi.</p>
+    <table><tr><th>Produit</th><th>Où</th><th>Combien</th></tr>${[
+      ["Ariel poudre","Dans le tiroir, bac de gauche. Retire d'abord la petite pièce « guide à lessive liquide ». Pas directement sur le linge : à 40 °C elle peut laisser des traces blanches.","50 g. Tambour plein ou linge très sale (chien) : 75 g. Petite machine : 35 g."],
+      ["Ariel Color liquide","Dans le tiroir, bac de gauche, avec la pièce « guide à lessive liquide » en place.","45 ml. Sport : 25 ml."],
+      ["Dreft Noir & foncé","Comme l'Ariel Color : bac de gauche, avec le guide à lessive liquide.","45 ml. Petite machine : 30 ml."],
+      ["Dreft Laine & soie","Bac de gauche, avec le guide à lessive liquide.","45 ml pour une machine Laine complète (3 à 4 pulls). Un ou deux pulls : 25 ml."],
+      ["Vanish Power gel","Directement sur la tache, sur tissu sec ou humide. Fais pénétrer du bout des doigts.","De quoi couvrir la tache. Laisse agir 10 min sans laisser sécher, puis machine."],
+      ["Brosse Fiel de bœuf","Humidifie la tache, applique avec la brosse du flacon en frottant doucement.","De quoi couvrir la tache. Laisse agir 10 à 15 min, puis machine."],
+      ["Vanish poudre Blanc","En trempage, dans un seau ou l'évier. Ou dans le bac de gauche, avec la lessive, pour toute une machine de blanc.","1 mesure pour 4 L d'eau tiède, 6 h maximum. En machine : 1 mesure."],
+      ["Dettol Additif","Dans le tiroir, bac de devant (celui de l'adoucissant).","1 bouchon, sans dépasser le repère MAX."],
+      ["Decolor Stop","Au fond du tambour, avant de mettre le linge.","1 lingette. 2 pour un vêtement neuf très foncé."],
+      ["Vinaigre","Sur la tache ou en trempage, toujours dilué. Pas dans le tiroir.","1 volume de vinaigre pour 1 à 3 volumes d'eau."]
+    ].map(ligne).join("")}</table>
+    <h3>Ajuster la dose</h3>
+    <ul><li>Les lessives n'ont pas forcément de doseur. Pèse une fois 50 g de poudre sur une balance de cuisine, verse-les dans un verre et marque le niveau : tu as ton doseur.</li>
+      <li>L'eau est dure presque partout en Belgique : en cas de doute, prends la colonne « eau dure » du tableau au dos du paquet.</li>
+      <li>Trop de lessive ne lave pas mieux : elle laisse des résidus, des odeurs et encrasse la machine.</li>
+      <li>Avec Arrêt différé, mets toujours la lessive dans le tiroir, jamais dans le tambour.</li></ul>
+    <h3>Lire une étiquette</h3>
+    <div class="symboles">${[
+      ['<path d="M6 14l4 20h24l4-20M6 14c5 5 9-4 16 0s11-5 16 0"/><text x="22" y="30" text-anchor="middle">40</text>', "Température maximale en machine. Tu peux toujours laver moins chaud."],
+      ['<path d="M6 14l4 20h24l4-20M6 14c5 5 9-4 16 0s11-5 16 0M8 40h28"/>', "Un trait dessous : programme doux. Deux traits : très doux (Laine, Délicat)."],
+      ['<path d="M6 16l4 20h24l4-20M6 16c5 5 9-4 16 0s11-5 16 0M22 6v14M17 9v9M27 9v9"/>', "Lavage à la main. Sur ta machine : programme Laine, à froid."],
+      ['<path d="M6 14l4 20h24l4-20M6 14c5 5 9-4 16 0s11-5 16 0M6 6l32 34M38 6L6 40"/>', "Pas de lavage à l'eau : pressing."],
+      ['<path d="M22 6l17 30H5zM10 8l24 32M34 8L10 40"/>', "Triangle barré : pas de javel ni de détachant blanchissant."],
+      ['<rect x="6" y="6" width="32" height="32"/><circle cx="22" cy="22" r="12"/><circle cx="22" cy="22" r="1.6"/>', "Séchoir autorisé. Un point : doux. Deux points : normal."],
+      ['<rect x="6" y="6" width="32" height="32"/><circle cx="22" cy="22" r="12"/><path d="M6 6l32 32M38 6L6 38"/>', "Pas de séchoir."],
+      ['<rect x="6" y="6" width="32" height="32"/><path d="M13 22h18"/>', "Séchage à plat."],
+      ['<circle cx="22" cy="22" r="15"/><text x="22" y="26" text-anchor="middle">P</text>', "Un cercle seul : nettoyage à sec, donc pressing."]
+    ].map(([svg, txt]) => `<div class="symbole"><svg viewBox="0 0 44 44" aria-hidden="true">${svg}</svg><span>${txt}</span></div>`).join("")}</div>
+    <p class="note">L'étiquette du vêtement a toujours le dernier mot sur ce guide.</p>
+  </div>
+  <div class="bloc plein"><h2>Les dix règles à retenir</h2>
+    <ol class="or">${[
+      "Trie par couleur et par matière : blancs, sombres, sport, laine, essuies, chien.",
+      "Dans le doute, lave à 30 °C et à l'envers.",
+      "60 °C pour ce qui touche le corps longtemps ou le sol : essuies, draps, linge du chien.",
+      "L'adoucissant est facultatif, et interdit sur les essuies, les microfibres, le sport et la laine.",
+      "Laine et cachemire : programme Laine, lessive laine, séchage à plat, jamais de séchoir.",
+      "Vide les poches, ferme les tirettes, déboutonne les chemises.",
+      "Ne remplis pas le tambour à ras bord : il doit rester la place d'une main au-dessus du linge.",
+      "Une tache se traite avant la machine, et se vérifie avant le séchoir.",
+      "Sors le linge dès la fin du cycle : c'est le meilleur anti-plis et anti-odeurs.",
+      "Filtre à peluches après chaque séchage, hublot entrouvert après chaque lavage."
+    ].map(r => `<li><span>${r}</span></li>`).join("")}</ol>
+  </div>`;
+$("blocCourses").onchange = e => {
+  const c = e.target.dataset.c; if(!c) return;
+  coches = e.target.checked ? [...coches, c] : coches.filter(x => x !== c);
+  memoire.ecrire("lessive.courses", coches);
+};
+
+/* ---------- Démarrage ---------- */
+{ const d = new Date(); d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5);
+  $("debut").value = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+dessinerTuiles(); majPanier(); dessinerFiches(); dessinerTaches();
+montrer(location.hash.slice(1) || "panier");
+
+}
+if(typeof module !== "undefined") module.exports = {preparerTaches, planifier, enHeures, suggerer, ARTICLES, GROUPES, PRODUITS, TACHES, TISSUS, composerMachines, trouverTraitement};
+</script>
+</body>
+</html>
