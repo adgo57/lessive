@@ -262,16 +262,25 @@ const PRODUITS = {
 };
 
 /* Une « machine type » = un groupe de linge qui se lave ensemble. */
+/* Le chiffre du milieu sur l'écran du lave-linge = nombre de rinçages (1 à 5). */
+const RINCAGE = "garde le chiffre proposé";
 const GROUPES = {
   blancs:{nom:"Les blancs", lave:"Coton", temp:40, ess:"1200 à 1400", charge:"jusqu'à 9 kg (tambour rempli aux ¾)", produit:"poudre",
     sechage:"Séchoir : Séchage par l'IA+, niveau 3", sechNote:"T-shirts auxquels tu tiens : niveau 2, puis cintre. Ils rétrécissent moins.",
     gestes:["Vérifie qu'aucun vêtement de couleur ne s'est glissé dedans","Chaussettes déroulées, à l'endroit"]},
-  sombres:{nom:"Les sombres", lave:"Couleurs", temp:30, ess:"1000", charge:"4 kg max sur « Couleurs » (au-delà : Coton 30 °C)", produit:"noir",
+  sombres:{nom:"Sombres et couleurs", lave:"Couleurs", temp:30, ess:"1000", charge:"4 kg max sur « Couleurs » (au-delà : Coton 30 °C)", produit:"noir",
     sechage:"Séchoir : Séchage par l'IA+, niveau 2", sechNote:"Sors-les à peine humides et finis sur cintre : le noir et l'élastique des caleçons durent plus longtemps.",
-    gestes:["Retourne t-shirts et pantalons à l'envers : la couleur s'use à l'intérieur","Ferme les tirettes"]},
-  sport:{nom:"Le sport", lave:"Sport", temp:30, ess:"800", charge:"2 kg max sur « Sport » (au-delà : Synthétiques 30 °C, 4 kg)", produit:"couleur", dose:"25 ml, soit une demi-dose",
+    gestes:["Retourne t-shirts et pantalons à l'envers : la couleur s'use à l'intérieur","Ferme les tirettes","Vêtement neuf de couleur vive (rouge, bleu roi) : seul les 2 ou 3 premières fois, ou avec une lingette Decolor Stop"]},
+  couleurs:{nom:"Les couleurs", lave:"Couleurs", temp:30, ess:"1000", charge:"4 kg max sur « Couleurs » (au-delà : Coton 30 °C)", produit:"couleur",
+    sechage:"Séchoir : Séchage par l'IA+, niveau 2", sechNote:"Pulls et sweats en coton : plutôt à l'air, à plat ou sur cintre large, ils rétrécissent et se déforment au séchoir.",
+    gestes:["Retourne tout à l'envers : la couleur et les imprimés s'usent moins","Vêtement neuf de couleur vive (rouge, bleu roi) : seul les 2 ou 3 premières fois, ou avec une lingette Decolor Stop","Pastel et couleurs très claires : à part des couleurs foncées, sinon ils ternissent"]},
+  sportblanc:{nom:"Le sport blanc", lave:"Sport", temp:30, ess:"800", charge:"2 kg max sur « Sport » (au-delà : Synthétiques 30 °C, 4 kg)", produit:"couleur", dose:"25 ml, soit une demi-dose",
     sechage:"À l'air, sur le séchoir pliant", sechNote:"Ça sèche en quelques heures. Pressé : séchoir sur Synthétiques, niveau 2.",
-    gestes:["Demi-dose de lessive : le synthétique retient le produit, et c'est ça qui sent mauvais","Ne laisse jamais le linge de sport humide en boule dans le sac"],
+    gestes:["À part du sport noir et de couleur : le synthétique blanc attrape la teinte des autres et grise","Seulement une ou deux pièces blanches ? Mets-les avec le reste du sport et une lingette Decolor Stop : le blanc tiendra moins longtemps, mais ça évite une machine","Demi-dose de lessive : le synthétique retient le produit, et c'est ça qui sent mauvais","Blanc qui a grisé : une nuit de trempage au Vanish poudre, puis machine"],
+    attention:"Jamais d'adoucissant : il bouche les fibres techniques et emprisonne les odeurs."},
+  sport:{nom:"Le sport noir et couleurs", lave:"Sport", temp:30, ess:"800", charge:"2 kg max sur « Sport » (au-delà : Synthétiques 30 °C, 4 kg)", produit:"couleur", dose:"25 ml, soit une demi-dose",
+    sechage:"À l'air, sur le séchoir pliant", sechNote:"Ça sèche en quelques heures. Pressé : séchoir sur Synthétiques, niveau 2.",
+    gestes:["Demi-dose de lessive : le synthétique retient le produit, et c'est ça qui sent mauvais","Ne laisse jamais le linge de sport humide en boule dans le sac","Noir et couleurs vont ensemble. Pièce neuve de couleur vive : seule la première fois, ou avec une lingette Decolor Stop"],
     attention:"Jamais d'adoucissant : il bouche les fibres techniques et emprisonne les odeurs."},
   chemises:{nom:"Les chemises", lave:"Chemises", temp:40, ess:"800", charge:"2 kg max, soit 5 à 6 chemises", produit:"couleur",
     sechage:"Sur cintre, dès la fin du cycle", sechNote:"Secoue-les, boutonne le col, lisse à la main. Variante : 15 min de séchoir sur Prêt à repasser, puis cintre.",
@@ -283,7 +292,7 @@ const GROUPES = {
   jeans:{nom:"Jeans et velours", lave:"Jeans", temp:30, ess:"800", charge:"3 kg max, soit 3 à 4 pantalons", produit:"noir",
     sechage:"À l'air, suspendus par la ceinture", sechNote:"Le séchoir use l'élasthanne des jeans stretch et écrase le poil du velours.",
     gestes:["Retourne à l'envers, ferme tirettes et boutons","Jean neuf foncé : seul les 2 ou 3 premières fois, il déteint"]},
-  essuies:{nom:"Les essuies", lave:"Serviettes", temp:60, ess:"1400", charge:"4 kg max, soit environ 6 essuies de bain (au-delà : Coton 60 °C)", produit:"poudre",
+  essuies:{nom:"Les essuies", lave:"Serviettes", temp:60, ess:"1400", rin:"un de plus que le chiffre proposé, pour des essuies sans résidu de lessive", charge:"4 kg max, soit environ 6 essuies de bain (au-delà : Coton 60 °C)", produit:"poudre",
     sechage:"Séchoir : Serviettes", sechNote:"C'est le séchoir qui les rend moelleux, pas l'adoucissant.",
     gestes:["Secoue-les avant de les mettre au séchoir"],
     attention:"Sans adoucissant : il les rend moins absorbants."},
@@ -294,13 +303,16 @@ const GROUPES = {
     sechage:"À l'air", sechNote:"Elles sèchent très vite. Le séchoir chaud les abîme à la longue.",
     gestes:["Jamais avec du coton : il y laisse ses peluches, et elles n'essuient plus","Un ou deux essuies seulement : glisse-les dans la machine du sport (30 à 40 °C), pas besoin d'une machine exprès","Fais-leur quand même un 60 °C de temps en temps, quand tu en as plusieurs"],
     attention:"Jamais d'adoucissant ni de javel : la microfibre perd tout son pouvoir absorbant."},
-  chien:{nom:"Le linge du chien", lave:"Anti-allergènes", temp:60, ess:"1200", charge:"4 kg max", produit:"poudre", dose:"75 g, le linge est très sale",
+  chien:{nom:"Le linge du chien", lave:"Anti-allergènes", temp:60, ess:"1200", rin:"un de plus que le chiffre proposé, pour évacuer les poils et la dose de lessive plus forte", charge:"4 kg max", produit:"poudre", dose:"75 g, le linge est très sale",
     sechage:"Essuie : séchoir sur Serviettes. Carpette et gant : à l'air", sechNote:"Nettoie bien le filtre à peluches du séchoir après : il sera plein de poils.",
     gestes:["Secoue ou brosse dehors pour enlever un maximum de poils avant","Carpette à dos antidérapant : 40 °C max, avec un bouchon de Dettol dans le bac adoucissant","Après le cycle, passe un chiffon sur le joint du hublot pour ramasser les poils"],
     attention:"Toujours à part du linge de la maison. Fais cette machine en dernier."},
-  carpettes:{nom:"Les carpettes de douche", lave:"Serviettes", temp:40, ess:"800", charge:"2 carpettes max, pour équilibrer le tambour", produit:"poudre",
+  carpcouleur:{nom:"Les carpettes de couleur", lave:"Serviettes", temp:40, ess:"800", charge:"2 carpettes max, pour équilibrer le tambour", produit:"couleur",
     sechage:"À l'air, à cheval sur le séchoir pliant", sechNote:"Le séchoir fait craquer le dos antidérapant.",
-    gestes:["Secoue-les dehors avant","Sans dos en caoutchouc : elles peuvent rejoindre les essuies à 60 °C"]},
+    gestes:["Secoue-les dehors avant","À part des blanches : elles peuvent déteindre, et leurs peluches foncées se voient sur le blanc","Lessive liquide couleurs, pas la poudre : ses agents blanchissants éclaircissent le beige à la longue","Sans dos en caoutchouc : elles peuvent rejoindre des essuies de couleur proche à 60 °C"]},
+  carpettes:{nom:"Les carpettes blanches", lave:"Serviettes", temp:40, ess:"800", charge:"2 carpettes max, pour équilibrer le tambour", produit:"poudre",
+    sechage:"À l'air, à cheval sur le séchoir pliant", sechNote:"Le séchoir fait craquer le dos antidérapant.",
+    gestes:["Secoue-les dehors avant","Pas avec les carpettes de couleur : le blanc ternit","Sans dos en caoutchouc : elles peuvent rejoindre les essuies blancs à 60 °C"]},
   plaids:{nom:"Les plaids", lave:"Synthétiques", temp:30, ess:"800", charge:"un grand plaid ou deux petits", produit:"couleur",
     sechage:"À l'air, ou séchoir sur Synthétiques niveau 2", sechNote:"Regarde l'étiquette : un plaid en laine suit le programme Laine et sèche à plat.",
     gestes:["Secoue dehors, surtout si le chien dort dessus","Polaire : pas d'adoucissant, ça la fait boulocher"]},
@@ -308,7 +320,7 @@ const GROUPES = {
     sechage:"Pressing (nettoyage à sec)", sechNote:"Toutes les 5 ou 6 fois que tu les portes, ou quand ils sont tachés.",
     gestes:["Entre deux : suspends-les par le bas sur un cintre à pinces, une nuit à l'air","Brosse-les avec une brosse à habits","Si l'étiquette montre une cuve (et pas seulement un cercle) : programme Laine à froid, séchage à plat"]}
 };
-const ORDRE = ["blancs","sombres","chemises","sport","jeans","laine","essuies","draps","microfibres","plaids","carpettes","chien","costume"];
+const ORDRE = ["blancs","sombres","couleurs","chemises","sportblanc","sport","jeans","laine","essuies","draps","microfibres","plaids","carpettes","carpcouleur","chien","costume"];
 
 const FAMILLES = {hauts:"Hauts", bas:"Bas", dessous:"Sous-vêtements", delicat:"Laine", maison:"Maison", chien:"Chien"};
 
@@ -317,26 +329,40 @@ const ARTICLES = [
    non:"Javel : elle jaunit le coton à la longue. Lavage avec des couleurs : ils grisent.", astuce:"Aisselles qui jaunissent : Vanish gel 10 min avant, une fois sur trois."},
   {id:"tsnoir", ico:"🖤", nom:"T-shirts noirs", fam:"hauts", g:"sombres", freq:"Après chaque port",
    non:"Lessive en poudre pour le blanc : ses agents blanchissants ternissent le noir.", astuce:"Toujours à l'envers, à 30 °C : c'est ce qui garde le noir noir."},
-  {id:"tssport", ico:"🏃", nom:"T-shirts de sport", fam:"hauts", g:"sport", freq:"Après chaque séance",
+  {id:"tscouleur", ico:"👚", nom:"T-shirts de couleur", fam:"hauts", g:"couleurs", freq:"Après chaque port",
+   non:"Lessive en poudre pour le blanc : elle délave les couleurs. Lavage avec du blanc.", astuce:"À l'envers et à 30 °C : les imprimés craquent moins."},
+  {id:"pullcoton", ico:"🧥", nom:"Pulls et sweats en coton", fam:"hauts", g:"couleurs", freq:"Tous les 3 à 5 ports",
+   non:"Séchoir chaud : le coton épais rétrécit. Cintre fin quand il est mouillé : les épaules se déforment.", astuce:"Porté sur un t-shirt, il se lave bien moins souvent : aère-le une nuit entre deux."},
+  {id:"tssportblanc", ico:"🎽", nom:"T-shirts de sport blancs", fam:"hauts", g:"sportblanc", freq:"Après chaque séance",
+   non:"Adoucissant, séchoir chaud, lavage avec du sport noir ou de couleur vive.", astuce:"Il grise ou jaunit aux aisselles : une nuit de trempage au Vanish poudre."},
+  {id:"tssport", ico:"🏃", nom:"T-shirts de sport noirs", fam:"hauts", g:"sport", freq:"Après chaque séance",
    non:"Adoucissant, séchoir chaud, lavage avec des essuies en coton (peluches).", astuce:"Odeur qui reste : un bouchon de Dettol Additif dans le bac adoucissant."},
+  {id:"tssportcouleur", ico:"🚴", nom:"T-shirts de sport de couleur", fam:"hauts", g:"sport", freq:"Après chaque séance",
+   non:"Adoucissant, séchoir chaud. Neuf et de couleur vive : pas avec du blanc.", astuce:"À l'envers et à 30 °C, les couleurs fluo restent vives plus longtemps."},
   {id:"chemises", ico:"👔", nom:"Chemises de travail", fam:"hauts", g:"chemises", freq:"Après 1 port, 2 au maximum",
    non:"Essorage à fond : les plis se marquent et le repassage devient pénible.", astuce:"Repasse-les encore un peu humides, c'est deux fois plus rapide."},
   {id:"cachemire", ico:"🧶", nom:"Pulls en cachemire", fam:"delicat", g:"laine", freq:"Tous les 4 à 6 ports",
    non:"Séchoir, cintre quand il est mouillé, lessive classique, eau chaude.", astuce:"Entre deux lavages, aère-le une nuit. Range-le plié, jamais sur cintre."},
   {id:"polos", ico:"🐑", nom:"Polos en laine", fam:"delicat", g:"laine", freq:"Tous les 3 à 4 ports",
    non:"Séchoir, essorage fort, torsion à la main.", astuce:"La laine ne retient pas les odeurs : une nuit à l'air remplace souvent un lavage."},
-  {id:"calclair", ico:"🩲", nom:"Caleçons clairs", fam:"dessous", g:"blancs", freq:"Après chaque port",
+  {id:"calclair", ico:"🩲", nom:"Caleçons blancs ou clairs", fam:"dessous", g:"blancs", freq:"Après chaque port",
    non:"Séchoir très chaud : l'élastique de la ceinture se détend.", astuce:"Niveau 2 au séchoir suffit, ils finissent de sécher en dix minutes."},
   {id:"calfonce", ico:"🩳", nom:"Caleçons foncés", fam:"dessous", g:"sombres", tempMin:40, freq:"Après chaque port",
    non:"Séchoir très chaud : l'élastique de la ceinture se détend.", astuce:"Avec eux, la machine des sombres passe à 40 °C pour l'hygiène."},
+  {id:"calcouleur", ico:"🎨", nom:"Caleçons de couleur", fam:"dessous", g:"couleurs", tempMin:40, freq:"Après chaque port",
+   non:"Les mettre avec les blancs : même un bleu clair finit par les teinter.", astuce:"Rouge ou couleur vive tout neuf : avec une lingette Decolor Stop les premières fois."},
   {id:"chblanc", ico:"🧦", nom:"Chaussettes blanches", fam:"dessous", g:"blancs", freq:"Après chaque port",
    non:"Les laver roulées en boule : l'intérieur ne se lave pas.", astuce:"Semelles grises : trempage une nuit au Vanish poudre, puis machine."},
   {id:"chnoir", ico:"🧦", nom:"Chaussettes noires", fam:"dessous", g:"sombres", tempMin:40, freq:"Après chaque port",
    non:"Les laver roulées en boule.", astuce:"Un filet de lavage rien que pour les chaussettes : fini les orphelines."},
+  {id:"chcouleur", ico:"🌈", nom:"Chaussettes de couleur", fam:"dessous", g:"couleurs", tempMin:40, freq:"Après chaque port",
+   non:"Les laver roulées en boule, ou avec les blanches.", astuce:"Elles peuvent aller avec les noires, dans le même filet."},
   {id:"jeans", ico:"👖", nom:"Jeans", fam:"bas", g:"jeans", freq:"Tous les 5 à 10 ports",
    non:"Les laver après chaque port : ils se délavent et se détendent.", astuce:"Juste froissé ou une odeur de resto : une nuit à l'air suffit."},
   {id:"velours", ico:"🟤", nom:"Pantalons en velours", fam:"bas", g:"jeans", freq:"Tous les 4 à 5 ports",
    non:"Fer à repasser sur l'endroit : le poil s'écrase et brille.", astuce:"Encore humide, brosse le velours à la main dans le sens du poil."},
+  {id:"shorts", ico:"🏖️", nom:"Shorts de couleur", fam:"bas", g:"couleurs", freq:"Tous les 2 à 3 ports",
+   non:"Lavage avec du blanc, surtout s'ils sont neufs.", astuce:"Vide les poches et ferme tirette et bouton avant la machine."},
   {id:"chinos", ico:"👖", nom:"Pantalons normaux", fam:"bas", g:"sombres", freq:"Tous les 3 à 4 ports",
    non:"Mélanger un pantalon beige clair avec les noirs.", astuce:"Les clairs (beige, écru) vont avec les chemises plutôt qu'avec les sombres."},
   {id:"costume", ico:"🕴️", nom:"Pantalons de costume", fam:"bas", g:"costume", freq:"Pressing tous les 5 à 6 ports",
@@ -351,8 +377,10 @@ const ARTICLES = [
    non:"Adoucissant, javel, lavage avec du coton.", astuce:"Ils n'essuient plus ? Un lavage à 60 °C sans rien d'autre les remet à neuf."},
   {id:"draps", ico:"🛏️", nom:"Draps de lit", fam:"maison", g:"draps", freq:"Toutes les 1 à 2 semaines",
    non:"Bourrer le tambour : ils ressortent sales et en boule.", astuce:"Remets-les sur le lit dès la sortie du séchoir, pas besoin de repasser."},
-  {id:"carpdouche", ico:"🚿", nom:"Carpettes de douche", fam:"maison", g:"carpettes", freq:"Toutes les 1 à 2 semaines",
-   non:"Séchoir si le dos est en caoutchouc.", astuce:"Pends-la sur le bord de la baignoire après chaque douche."},
+  {id:"carpdouche", ico:"🚿", nom:"Carpettes de douche blanches", fam:"maison", g:"carpettes", freq:"Toutes les 1 à 2 semaines",
+   non:"Séchoir si le dos est en caoutchouc. Lavage avec des carpettes de couleur.", astuce:"Pends-la sur le bord de la baignoire après chaque douche."},
+  {id:"carpcouleur", ico:"🟫", nom:"Carpettes de douche de couleur", fam:"maison", g:"carpcouleur", freq:"Toutes les 1 à 2 semaines",
+   non:"Séchoir si le dos est en caoutchouc. Lessive en poudre pour le blanc : elle éclaircit la couleur.", astuce:"Pends-la sur le bord de la baignoire après chaque douche."},
   {id:"plaids", ico:"🛋️", nom:"Plaids du divan", fam:"maison", g:"plaids", freq:"1 fois par mois, 2 si le chien y dort",
    non:"Adoucissant sur de la polaire.", astuce:"Dix minutes de séchoir en Air froid entre deux lavages enlèvent poils et poussière."},
   {id:"chienessuie", ico:"🐕", nom:"Essuie du chien", fam:"chien", g:"chien", freq:"Toutes les semaines",
@@ -448,14 +476,17 @@ const REGLES_TACHES = [
    ===================================================================== */
 
 /* Groupes « invités » : s'ils croisent leur hôte dans le panier, ils partagent sa machine. */
-const INVITES = {microfibres:{hote:"sport", temp:40,
+const INVITES = {couleurs:{hotes:["sombres"], temp:0,
+  geste:"Couleurs et sombres ensemble : aucun souci à 30 ou 40 °C. Garde à part le pastel et le très clair"},
+  microfibres:{hotes:["sport","sportblanc"], temp:40,
   geste:"Essuies H2O : 40 °C ici pour l'hygiène. Si tu en as beaucoup, lave-les plutôt à part à 60 °C sur Synthétiques"}};
 
 function composerMachines(ids){
   const parGroupe = {}, invites = {};
   ARTICLES.filter(a => ids.includes(a.id)).forEach(a => (parGroupe[a.g] = parGroupe[a.g] || []).push(a));
   Object.entries(INVITES).forEach(([g, r]) => {
-    if(parGroupe[g] && parGroupe[r.hote]){ parGroupe[r.hote].push(...parGroupe[g]); delete parGroupe[g]; invites[r.hote] = r; }
+    const hote = r.hotes.find(h => parGroupe[h]);
+    if(parGroupe[g] && hote){ parGroupe[hote].push(...parGroupe[g]); delete parGroupe[g]; invites[hote] = r; }
   });
   return ORDRE.filter(g => parGroupe[g]).map(g => {
     const def = GROUPES[g], articles = parGroupe[g], inv = invites[g];
@@ -470,10 +501,10 @@ function suggerer(ids){
   const res = {};
   ARTICLES.forEach(a => {
     if(ids.includes(a.id) || GROUPES[a.g].hors) return;
-    const hote = INVITES[a.g] && INVITES[a.g].hote;
+    const hote = INVITES[a.g] && INVITES[a.g].hotes.find(h => presents.has(h));
     if(presents.has(a.g)) res[a.id] = a.g;
-    else if(hote && presents.has(hote)) res[a.id] = hote;
-    else if([...presents].some(g => INVITES[g] && INVITES[g].hote === a.g)) res[a.id] = a.g;
+    else if(hote) res[a.id] = hote;
+    else if([...presents].some(g => INVITES[g] && INVITES[g].hotes[0] === a.g)) res[a.id] = a.g;
   });
   return res;
 }
@@ -484,6 +515,8 @@ const DUREES = {
   blancs:{lave:150, sech:150, sechProg:"Séchage par l'IA+, niveau 3", rapide:true},
   sombres:{lave:80, sech:120, sechProg:"Séchage par l'IA+, niveau 2", rapide:true},
   chemises:{lave:60, rapide:true},
+  couleurs:{lave:80, sech:120, sechProg:"Séchage par l'IA+, niveau 2", rapide:true},
+  sportblanc:{lave:60, rapide:true},
   sport:{lave:60, rapide:true},
   jeans:{lave:85},
   laine:{lave:45},
@@ -492,6 +525,7 @@ const DUREES = {
   microfibres:{lave:130, rapide:true},
   plaids:{lave:100},
   carpettes:{lave:110},
+  carpcouleur:{lave:110},
   chien:{lave:150, sech:150, sechProg:"Serviettes", sechSi:"chienessuie", dernier:true}
 };
 const MAX_MACHINES = 4;   /* machines d'un même groupe dans un planning */
@@ -705,7 +739,7 @@ function etiquette(m){
     <ul class="gestes">${d.gestes.map(g => `<li>${g}</li>`).join("")}</ul></article>`;
   return `<article class="etiq"><h3>${d.nom}</h3><p class="contenu">${contenu}</p>
     <dl class="reglages">
-      <dt>Lave-linge</dt><dd>${d.lave}, ${m.temp} °C<small>Essorage ${d.ess}. Charge : ${d.charge}.</small></dd>
+      <dt>Lave-linge</dt><dd>${d.lave}, ${m.temp} °C<small>Essorage ${d.ess}. Rinçages (chiffre du milieu) : ${d.rin || RINCAGE}. Charge : ${d.charge}.</small></dd>
       <dt>Produit</dt><dd>${bulle(d)}<small>Adoucissant : non.</small></dd>
       <dt>Séchage</dt><dd>${d.sechage}<small>${d.sechNote}</small></dd>
     </dl>
@@ -727,7 +761,7 @@ function dessinerFiches(){
     return `<article class="fiche"><header><span class="ico" aria-hidden="true">${a.ico}</span>
       <div><h3>${a.nom}</h3><span class="freq">${a.freq}</span></div></header>
       <dl class="reglages">
-        ${d.hors ? "" : `<dt>Lave-linge</dt><dd>${d.lave}, ${temp} °C<small>Essorage ${d.ess}</small></dd>
+        ${d.hors ? "" : `<dt>Lave-linge</dt><dd>${d.lave}, ${temp} °C<small>Essorage ${d.ess}. Rinçages : ${d.rin || RINCAGE}.</small></dd>
         <dt>Produit</dt><dd>${bulle(d)}</dd>`}
         <dt>${d.hors ? "Entretien" : "Séchage"}</dt><dd>${d.sechage}</dd>
         <dt>Se lave avec</dt><dd>${d.hors ? "rien : pas de machine" : d.nom.toLowerCase()}</dd>
@@ -784,6 +818,7 @@ $("blocMachines").innerHTML = `
     <h3>Les options utiles</h3>
     <ul><li><b>Anti-tache</b> : fait tremper le linge dans la mousse, 30 min de plus. Pour une machine vraiment sale.</li>
       <li><b>Temp.</b> et <b>Essorage</b> : l'écran propose une valeur par défaut, règle-la sur celle du guide.</li>
+      <li><b>Rinçage</b>, le chiffre de 1 à 5 au milieu : c'est le nombre de rinçages à l'eau claire après le lavage. Garde celui que le programme propose. Ajoute-en un pour les essuies, le linge du chien, une peau sensible, ou si le linge sort avec des traces blanches ou de la mousse. Chaque rinçage en plus allonge le cycle et consomme de l'eau.</li>
       <li><b>Arrêt différé</b> : tu choisis l'heure de fin, pour que le linge ne macère pas dans le tambour.</li>
       <li><b>Prélavage</b> : seulement avec de la poudre, jamais avec une lessive liquide.</li></ul>
     <h3>Le tiroir à produits</h3>
